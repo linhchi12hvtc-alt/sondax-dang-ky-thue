@@ -28,7 +28,8 @@ function caiDat() {
   sheet_(ss, 'MST', MST_HEAD); sheet_(ss, 'NPT', NPT_HEAD);
   var root = root_();
   MailApp.getRemainingDailyQuota();
-  SpreadsheetApp.getUi().alert('Đã cài đặt xong.\n\nThư mục lưu hồ sơ: ' + root.getUrl() + '\n\nBước tiếp theo: Triển khai → Tùy chọn triển khai mới → Ứng dụng web.');
+  console.log('Đã cài đặt xong. Thư mục lưu hồ sơ: ' + root.getUrl());
+  ss.toast('Đã cài đặt xong. Bước tiếp theo: Triển khai → Tùy chọn triển khai mới → Ứng dụng web.', 'Sondax HR', 15);
 }
 function onOpen() {
   SpreadsheetApp.getUi().createMenu('Sondax HR')
