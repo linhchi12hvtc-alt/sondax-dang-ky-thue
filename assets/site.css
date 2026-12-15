@@ -1,0 +1,11 @@
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:#F5F7FA}
+*{box-sizing:border-box}
+img,svg{max-width:100%}
+a{color:#1D4ED8}a:hover{color:#1E3A8A}
+button{-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid #93C5FD;outline-offset:2px}
+@media (max-width:640px){
+  section h1{font-size:34px !important}
+  section > div[style*="grid-template-columns: repeat(auto-fit, minmax(380px"]{grid-template-columns:1fr !important}
+}
