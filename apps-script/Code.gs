@@ -5,7 +5,8 @@
  */
 var CFG = {
   HR_EMAIL: 'hr@sondaxtravel.com',
-  COMPANY: 'Sondax Travel',
+  COMPANY_LEGAL: 'Công ty TNHH Tư vấn Thương mại và Du lịch Hòa Bình', // tên pháp lý – dùng trên tờ khai
+  COMPANY: 'Sondax Travel',       // tên thương hiệu
   COMPANY_MST: '0106379518',
   TAX_OFFICE: 'Cục Thuế thành phố Hà Nội',
   PLACE: 'Hà Nội',
@@ -167,7 +168,7 @@ function tk05_(rows, type) {
     '<p style="text-align:center;margin-top:10pt;font-size:14pt"><b>TỜ KHAI ĐĂNG KÝ THUẾ</b></p><p style="text-align:center"><b>Tổng hợp của cá nhân có thu nhập từ tiền lương, tiền công</b></p>' +
     '<p style="text-align:center"><i>(Dùng cho cơ quan chi trả thu nhập đăng ký cho cá nhân có ủy quyền)</i></p>' +
     '<p style="text-align:center;margin-top:4pt">' + (isNew ? '☒' : '☐') + ' Đăng ký thuế &nbsp;&nbsp;&nbsp;&nbsp; ' + (isNew ? '☐' : '☒') + ' Thay đổi thông tin đăng ký thuế</p>' +
-    '<p style="margin-top:6pt">1. Tên cơ quan chi trả thu nhập: <b>' + CFG.COMPANY + '</b></p><p>2. Mã số thuế: <b>' + CFG.COMPANY_MST + '</b></p><p>3. Cơ quan thuế quản lý: <b>' + CFG.TAX_OFFICE + '</b></p>' +
+    '<p style="margin-top:6pt">1. Tên cơ quan chi trả thu nhập: <b>' + CFG.COMPANY_LEGAL + '</b></p><p>2. Mã số thuế: <b>' + CFG.COMPANY_MST + '</b></p><p>3. Cơ quan thuế quản lý: <b>' + CFG.TAX_OFFICE + '</b></p>' +
     '<p>4. Thông tin đăng ký thuế/thông tin thay đổi của cá nhân có ủy quyền như sau:</p>' +
     '<table class="t"><tr><th rowspan="2">STT</th><th rowspan="2">Họ và tên người nộp thuế</th><th rowspan="2">Mã số thuế - nếu có (ghi trong trường hợp thay đổi thông tin)</th><th rowspan="2">Ngày, tháng, năm sinh</th><th rowspan="2">Giới tính</th><th rowspan="2">Quốc tịch</th>' +
     '<th colspan="4">Số định danh cá nhân/Hộ chiếu</th><th colspan="5">Địa chỉ nơi thường trú</th><th colspan="4">Địa chỉ hiện tại</th><th rowspan="2">Điện thoại liên hệ</th><th rowspan="2">Email</th></tr>' +
@@ -189,7 +190,7 @@ function tk20_(deps) {
   var b = head_('20-ĐKT-TH', 'Kèm theo Thông tư số 90/2026/TT-BTC ngày 30 tháng 6 năm 2026 của Bộ trưởng Bộ Tài chính') +
     '<p style="text-align:center;margin-top:10pt;font-size:14pt"><b>TỜ KHAI ĐĂNG KÝ THUẾ</b></p><p style="text-align:center"><b>Tổng hợp người phụ thuộc của cá nhân có thu nhập từ tiền lương, tiền công</b></p>' +
     '<p style="text-align:center"><i>(Dùng cho cơ quan chi trả thu nhập đăng ký, thay đổi thông tin cho người phụ thuộc có ủy quyền)</i></p>' +
-    '<p style="margin-top:6pt">1. Tên cơ quan chi trả thu nhập: <b>' + CFG.COMPANY + '</b></p><p>2. Mã số thuế: <b>' + CFG.COMPANY_MST + '</b></p>' +
+    '<p style="margin-top:6pt">1. Tên cơ quan chi trả thu nhập: <b>' + CFG.COMPANY_LEGAL + '</b></p><p>2. Mã số thuế: <b>' + CFG.COMPANY_MST + '</b></p>' +
     '<p>3. Thông tin về người phụ thuộc (NPT) và thông tin đăng ký giảm trừ gia cảnh như sau:</p>' +
     '<p style="margin-top:4pt"><b>3.1. Người phụ thuộc chưa có MST, đăng ký thuế, đăng ký giảm trừ gia cảnh lần đầu</b></p>' + tbl(H1, r1) +
     '<p style="margin-top:6pt"><b>3.2. Người phụ thuộc đã có MST, thay đổi thông tin đăng ký thuế hoặc thay đổi thông tin giảm trừ gia cảnh</b></p>' + tbl(H2, r2) +

@@ -24,7 +24,7 @@
         fld('Điện thoại liên hệ', 'me.phone', M('phone'), { req: 1, type: 'tel', ph: '09xx xxx xxx' }) +
         fld('Email', 'me.email', M('email'), { req: 1, type: 'email', ph: 'ten@sondaxtravel.com' }) +
         fld('Mã nhân viên', 'me.emp', M('emp'), { ph: 'NV0123' }) + fld('Phòng ban', 'me.dept', M('dept'), { ph: 'Điều hành tour' })) +
-      '<div style="margin-top:20px">' + X.check('one', S.ck.one, 'Tôi chỉ đăng ký giảm trừ gia cảnh cho người phụ thuộc tại Sondax Travel (trường hợp có thu nhập từ nhiều nơi, chỉ đăng ký tại một đơn vị)', true) + '</div>' +
+      '<div style="margin-top:20px">' + X.check('one', S.ck.one, 'Tôi chỉ đăng ký giảm trừ gia cảnh cho người phụ thuộc tại ' + C.COMPANY_LEGAL + ' (trường hợp có thu nhập từ nhiều nơi, chỉ đăng ký tại một đơn vị)', true) + '</div>' +
       '<p class="lead" style="font-size:14px">Chưa có mã số thuế? Hoàn tất <a href="dang-ky-mst.html">đăng ký mã số thuế cá nhân</a> trước.</p>';
   }
 
@@ -92,9 +92,9 @@
     var h = '<h1>Hồ sơ chứng minh</h1><p class="lead">' + (transfer ? 'Hồ sơ chứng minh quan hệ và điều kiện của từng người phụ thuộc, theo Điều 4 Thông tư 87/2026/TT-BTC.' : 'Tải lên bản chụp giấy tờ chứng minh của từng người phụ thuộc. Tên giấy tờ được liệt kê vào mục "Hồ sơ, tài liệu đính kèm" của giấy ủy quyền ở bước Xem lại.') + '</p><div style="margin-top:20px;display:flex;flex-direction:column;gap:12px">';
     S.deps.forEach(function (d, j) { h += X.fileField('Người phụ thuộc ' + (j + 1) + (d.v.name ? ' (' + esc(d.v.name) + ')' : '') + ': giấy khai sinh hoặc CCCD, giấy tờ chứng minh quan hệ', 'dep' + j, d.files, true); });
     h += '</div><div style="margin-top:20px;display:flex;flex-direction:column;gap:4px">' +
-      (transfer ? X.check('t1', S.ck.t1, 'Đơn vị cũ đã ngừng tính giảm trừ cho các người phụ thuộc trên từ tháng tôi nghỉ việc', true) : X.check('u1', S.ck.u1, 'Tôi ủy quyền cho Sondax Travel đăng ký thuế cho người phụ thuộc nêu trên', true)) +
+      (transfer ? X.check('t1', S.ck.t1, 'Đơn vị cũ đã ngừng tính giảm trừ cho các người phụ thuộc trên từ tháng tôi nghỉ việc', true) : X.check('u1', S.ck.u1, 'Tôi ủy quyền cho ' + C.COMPANY_LEGAL + ' đăng ký thuế cho người phụ thuộc nêu trên', true)) +
       X.check('u2', S.ck.u2, 'Tôi cam kết người phụ thuộc có thu nhập bình quân tháng không quá 3 triệu đồng và chưa được người nộp thuế khác đăng ký giảm trừ trong năm', true) +
-      X.check('u3', S.ck.u3, 'Tôi đồng ý để Sondax Travel thu thập và sử dụng thông tin cá nhân, giấy tờ đã cung cấp chỉ cho mục đích đăng ký thuế với cơ quan thuế', true) + '</div>' +
+      X.check('u3', S.ck.u3, 'Tôi đồng ý để ' + C.COMPANY_LEGAL + ' thu thập và sử dụng thông tin cá nhân, giấy tờ đã cung cấp chỉ cho mục đích đăng ký thuế với cơ quan thuế', true) + '</div>' +
       '<label class="hp" aria-hidden="true">Website<input tabindex="-1" autocomplete="off" data-f="website" value=""></label>';
     return h;
   }

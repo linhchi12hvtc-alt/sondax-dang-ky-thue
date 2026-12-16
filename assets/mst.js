@@ -44,9 +44,9 @@
       X.fileField('CCCD hai mặt (người nước ngoài: hộ chiếu)', 'cccd', S.files.cccd, true) +
       (S.t === 'change' ? X.fileField('Giấy tờ thể hiện thông tin thay đổi (CCCD mới, quyết định thay đổi họ tên…)', 'chg', S.files.chg, true) : '') + '</div>' +
       '<div style="margin-top:20px;display:flex;flex-direction:column;gap:4px">' +
-      X.check('c1', S.ck.c1, 'Tôi đề nghị Sondax Travel thực hiện ' + act + ' cho tôi với cơ quan thuế theo thông tin đã kê khai', true) +
+      X.check('c1', S.ck.c1, 'Tôi đề nghị ' + X.C.COMPANY_LEGAL + ' thực hiện ' + act + ' cho tôi với cơ quan thuế theo thông tin đã kê khai', true) +
       X.check('c2', S.ck.c2, 'Tôi cam kết thông tin kê khai là đúng sự thật và chịu trách nhiệm về thông tin này', true) +
-      X.check('c3', S.ck.c3, 'Tôi đồng ý để Sondax Travel thu thập và sử dụng thông tin cá nhân, giấy tờ đã cung cấp chỉ cho mục đích đăng ký thuế với cơ quan thuế', true) + '</div>' +
+      X.check('c3', S.ck.c3, 'Tôi đồng ý để ' + X.C.COMPANY_LEGAL + ' thu thập và sử dụng thông tin cá nhân, giấy tờ đã cung cấp chỉ cho mục đích đăng ký thuế với cơ quan thuế', true) + '</div>' +
       '<label class="hp" aria-hidden="true">Website<input tabindex="-1" autocomplete="off" data-f="website" value=""></label>';
   }
 

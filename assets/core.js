@@ -45,7 +45,7 @@ window.SDX = (function () {
       '<p style="text-align:center;font-weight:bold;font-size:14pt;margin-top:18pt">GIẤY ỦY QUYỀN ĐĂNG KÝ THUẾ</p>' +
       '<p class="b" style="margin-top:12pt">Tên tôi là: <b>' + esc(d.name || DOTS) + '</b></p>' +
       '<p class="b" style="margin-top:0">Mã số thuế đã được cấp: <b>' + esc(d.mst || DOTS) + '</b></p>';
-    var ctx = 'Căn cứ Thông tư số 90/2026/TT-BTC, nay tôi ủy quyền cho <b>' + esc(C.COMPANY) + '</b>, mã số thuế <b>' + esc(C.COMPANY_MST) + '</b> ';
+    var ctx = 'Căn cứ Thông tư số 90/2026/TT-BTC, nay tôi ủy quyền cho <b>' + esc(C.COMPANY_LEGAL) + '</b>, mã số thuế <b>' + esc(C.COMPANY_MST) + '</b> ';
     if (A.length + B.length) {
       h += '<p class="b" style="font-weight:bold;font-style:italic">1. Đối với đăng ký thuế lần đầu của người nộp thuế, người phụ thuộc:</p>' +
         '<p class="b">' + ctx + 'đăng ký thuế cho người phụ thuộc của tôi với các thông tin như sau:</p>';
