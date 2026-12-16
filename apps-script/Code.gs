@@ -129,16 +129,34 @@ function today_() { var d = new Date(); return Utilities.formatDate(d, CFG.TZ, '
 function word_(title, body) {
   return '﻿<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>' + title + '</title><style>' +
     '@page{size:841.9pt 595.3pt;margin:20mm 15mm 20mm 20mm}@page WordSection1{size:841.9pt 595.3pt;mso-page-orientation:landscape;margin:20mm 15mm 20mm 20mm;}div.WordSection1{page:WordSection1;}' +
-    'body{font-family:"Times New Roman";font-size:13pt;color:#000;line-height:1.3}p{margin:0}' +
+    'body{font-family:"Times New Roman";font-size:13pt;color:#000;line-height:130%}p{margin:0;font-family:"Times New Roman"}td,th,span,b,i{font-family:"Times New Roman"}' +
     'table.t{border-collapse:collapse;width:100%}table.t th,table.t td{border:1px solid #000;padding:2pt 3pt;text-align:center;vertical-align:middle;font-size:10pt}' +
-    'table.l{border-collapse:collapse;width:100%}table.l td{border:none;vertical-align:top}</style></head><body><div class="WordSection1">' + body.split('<table class="t"').join('<table class="t" border="1" cellspacing="0" cellpadding="3" width="100%" style="font-size:10pt;border-collapse:collapse"') + '</div></body></html>';
+    'table.l{border-collapse:collapse;width:100%}table.l td{border:none;vertical-align:top}</style></head><body><div class="WordSection1">' + wordify_(body) + '</div></body></html>';
 }
+/* Đưa định dạng vào thẳng từng thẻ để Word/LibreOffice hiển thị đúng chuẩn */
+  function wordify_(body) {
+    var CELL = 'border:1px solid #000;padding:3pt;vertical-align:middle;text-align:center;font-family:\'Times New Roman\';font-size:9pt;line-height:120%;';
+    var merge = function (tag, extra) {
+      return function (m, attrs) {
+        if (/style="/.test(attrs)) return '<' + tag + attrs.replace(/style="/, 'style="' + extra);
+        return '<' + tag + ' style="' + extra + '"' + attrs;
+      };
+    };
+    body = body.replace(/<table class="t"[\s\S]*?<\/table>/g, function (t) {
+      return t.replace(/^<table class="t"/, '<table class="t" border="1" cellspacing="0" cellpadding="3" width="100%" style="border-collapse:collapse;width:100%"')
+        .replace(/<td([^>]*)>/g, function (m, a) { return merge('td', CELL)(m, a) + '>'; })
+        .replace(/<th([^>]*)>/g, function (m, a) { return merge('th', CELL + 'font-weight:bold;')(m, a) + '>'; });
+    });
+    body = body.replace(/<p class="b"([^>]*)>/g, function (m, a) { return merge('p', 'margin:6pt 0 0 0;text-indent:1cm;text-align:justify;font-family:\'Times New Roman\';font-size:13pt;')(m, a) + '>'; });
+    body = body.replace(/<p(?![^>]*class="b")([^>]*)>/g, function (m, a) { return merge('p', 'margin:0;font-family:\'Times New Roman\';font-size:13pt;')(m, a) + '>'; });
+    return body;
+  }
 function head_(code, tt) {
-  return '<table class="l"><tr><td style="width:62%;text-align:center"><p><b>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</b></p><p><b>Độc lập - Tự do - Hạnh phúc</b></p></td>' +
+  return '<table class="l" width="100%" style="width:100%"><tr><td width="62%" style="width:62%;text-align:center"><p><b>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</b></p><p><b>Độc lập - Tự do - Hạnh phúc</b></p></td>' +
     '<td style="text-align:center;font-size:11pt"><p>Mẫu số: <b>' + code + '</b></p><p><i>(' + tt + ')</i></p></td></tr></table>';
 }
 function sign_(who) {
-  return '<table class="l" style="margin-top:8pt"><tr><td style="width:55%"></td><td style="text-align:center"><p><i>' + CFG.PLACE + ', ngày ' + today_() + '</i></p><p><b>' + who + '</b></p><p><i>(Ký, ghi rõ họ tên, đóng dấu (nếu có))</i></p></td></tr></table>';
+  return '<table class="l" width="100%" style="margin-top:8pt;width:100%"><tr><td width="55%" style="width:55%"></td><td width="45%" style="text-align:center"><p><i>' + CFG.PLACE + ', ngày ' + today_() + '</i></p><p><b>' + who + '</b></p><p><i>(Ký, ghi rõ họ tên, đóng dấu (nếu có))</i></p></td></tr></table>';
 }
 function tr_(cells, nameCol) { return '<tr>' + cells.map(function (c, k) { return '<td' + (k === nameCol ? ' style="text-align:left"' : '') + '>' + esc_(c) + '</td>'; }).join('') + '</tr>'; }
 

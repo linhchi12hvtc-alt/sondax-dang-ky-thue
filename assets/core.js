@@ -10,19 +10,25 @@ window.SDX = (function () {
   /* ---------- Khung văn bản (dùng bảng để hiển thị giống nhau trên web, bản in và Word) ---------- */
   var DOC_CSS =
     '.doc{font-family:"Times New Roman",Tinos,serif;font-size:13pt;line-height:1.3;color:#000}' +
-    '.doc p{margin:0}' +
+    '.doc p{margin:0}.doc p.b{margin:6pt 0 0;text-indent:1cm;text-align:justify}' +
+    '.doc p,.doc td,.doc th,.doc span,.doc b,.doc i{font-family:"Times New Roman",Tinos,serif}' +
     '.doc table.t{border-collapse:collapse;width:100%;table-layout:fixed}' +
     '.doc table.t th,.doc table.t td{border:1px solid #000;padding:3pt;vertical-align:middle;text-align:center;font-size:10pt;line-height:1.2;overflow-wrap:anywhere;word-break:break-word}' +
     '.doc table.l{border-collapse:collapse;width:100%}.doc table.l td{border:none;vertical-align:top;padding:0}';
+  var WORD_CSS = 'body{font-family:"Times New Roman";font-size:13pt;color:#000;line-height:130%}' +
+    'p{margin:0;font-family:"Times New Roman";font-size:13pt}p.b{margin:6pt 0 0;text-indent:1cm;text-align:justify}' +
+    'td,th,span,b,i{font-family:"Times New Roman"}' +
+    'table.t{border-collapse:collapse;width:100%}table.t th,table.t td{border:1px solid #000;padding:3pt;vertical-align:middle;text-align:center;font-size:10pt;line-height:120%}' +
+    'table.l{border-collapse:collapse;width:100%}table.l td{border:none;vertical-align:top;padding:0}';
   function formHead(code) {
-    return '<table class="l"><tr><td style="width:58%"></td><td style="text-align:center"><table border="1" cellspacing="0" cellpadding="4" style="border-collapse:collapse;width:100%"><tr><td style="border:1px solid #000;padding:4pt 8pt;text-align:center;font-size:11pt;line-height:1.3">Mẫu số: <b>' + code + '</b><br><i>(Kèm theo Thông tư số 90/2026/TT-BTC ngày 30 tháng 6 năm 2026 của Bộ trưởng Bộ Tài chính)</i></td></tr></table></td></tr></table>' +
-      '<p style="text-align:center;margin-top:12pt;font-weight:bold">CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</p>' +
-      '<p style="text-align:center;font-weight:bold"><span style="border-bottom:1px solid #000;padding-bottom:2pt">Độc lập - Tự do - Hạnh phúc</span></p>';
+    return '<table class="l" width="100%" style="width:100%"><tr><td width="58%" style="width:58%"></td><td width="42%" style="text-align:center"><table border="1" cellspacing="0" cellpadding="4" width="100%" style="border-collapse:collapse;width:100%"><tr><td style="border:1px solid #000;padding:4pt 8pt;text-align:center;font-size:11pt;line-height:1.3">Mẫu số: <b>' + code + '</b><br><i>(Kèm theo Thông tư số 90/2026/TT-BTC ngày 30 tháng 6 năm 2026 của Bộ trưởng Bộ Tài chính)</i></td></tr></table></td></tr></table>' +
+      '<p style="text-align:center;margin-top:12pt;font-weight:bold;font-size:13pt">CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</p>' +
+      '<p style="text-align:center;font-weight:bold;font-size:14pt"><span style="border-bottom:1px solid #000;padding-bottom:2pt">Độc lập - Tự do - Hạnh phúc</span></p>';
   }
   function signBlock(who, note, name, date) {
-    return '<table class="l" style="margin-top:12pt"><tr><td style="width:50%"></td><td style="text-align:center">' +
-      '<p><i>' + esc(C.PLACE) + ', ngày ' + esc(date || today()) + '</i></p><p style="font-weight:bold">' + who + '</p><p><i>' + note + '</i></p>' +
-      '<p style="height:70pt">&nbsp;</p><p style="font-weight:bold">' + esc(name || '') + '</p></td></tr></table>';
+    return '<table class="l" width="100%" style="margin-top:12pt;width:100%"><tr><td width="50%" style="width:50%"></td><td width="50%" style="text-align:center">' +
+      '<p style="text-align:center"><i>' + esc(C.PLACE) + ', ngày ' + esc(date || today()) + '</i></p><p style="text-align:center;font-weight:bold">' + who + '</p><p style="text-align:center"><i>' + note + '</i></p>' +
+      '<p style="height:70pt">&nbsp;</p><p style="text-align:center;font-weight:bold">' + esc(name || '') + '</p></td></tr></table>';
   }
   function row(cells, leftFirst) {
     return '<tr>' + cells.map(function (c, k) {
@@ -37,26 +43,26 @@ window.SDX = (function () {
     var docs = d.docs && d.docs.length ? d.docs : [DOTS + DOTS, DOTS + DOTS];
     var h = formHead('41/UQ-ĐKT') +
       '<p style="text-align:center;font-weight:bold;font-size:14pt;margin-top:18pt">GIẤY ỦY QUYỀN ĐĂNG KÝ THUẾ</p>' +
-      '<p style="margin-top:12pt;padding-left:28pt">Tên tôi là: <b>' + esc(d.name || DOTS) + '</b></p>' +
-      '<p style="padding-left:28pt">Mã số thuế đã được cấp: <b>' + esc(d.mst || DOTS) + '</b></p>';
+      '<p class="b" style="margin-top:12pt">Tên tôi là: <b>' + esc(d.name || DOTS) + '</b></p>' +
+      '<p class="b" style="margin-top:0">Mã số thuế đã được cấp: <b>' + esc(d.mst || DOTS) + '</b></p>';
     var ctx = 'Căn cứ Thông tư số 90/2026/TT-BTC, nay tôi ủy quyền cho <b>' + esc(C.COMPANY) + '</b>, mã số thuế <b>' + esc(C.COMPANY_MST) + '</b> ';
     if (A.length + B.length) {
-      h += '<p style="margin-top:6pt;font-weight:bold;font-style:italic">1. Đối với đăng ký thuế lần đầu của người nộp thuế, người phụ thuộc:</p>' +
-        '<p style="margin-top:6pt;text-align:justify">' + ctx + 'đăng ký thuế cho người phụ thuộc của tôi với các thông tin như sau:</p>';
-      if (A.length) h += '<p style="margin-top:6pt"><i>a) Đối với cá nhân/người phụ thuộc là người có quốc tịch Việt Nam có thông tin trong Cơ sở dữ liệu quốc gia về dân cư:</i></p>' +
+      h += '<p class="b" style="font-weight:bold;font-style:italic">1. Đối với đăng ký thuế lần đầu của người nộp thuế, người phụ thuộc:</p>' +
+        '<p class="b">' + ctx + 'đăng ký thuế cho người phụ thuộc của tôi với các thông tin như sau:</p>';
+      if (A.length) h += '<p class="b"><i>a) Đối với cá nhân/người phụ thuộc là người có quốc tịch Việt Nam có thông tin trong Cơ sở dữ liệu quốc gia về dân cư:</i></p>' +
         '<table class="t" style="margin-top:4pt"><tr><th>Họ và tên</th><th>Ngày, tháng, năm sinh</th><th>Số định danh cá nhân</th><th>Điện thoại liên hệ</th><th>Email</th><th>Quan hệ của người phụ thuộc với cá nhân</th><th>Thời điểm bắt đầu tính giảm trừ (tháng/năm)</th><th>Thời điểm kết thúc tính giảm trừ (tháng/năm)</th></tr>' +
         A.map(function (r) { return row([r.name, r.dob, r.id, r.phone, r.email, r.rel, r.from, r.to], true); }).join('') + '</table>';
-      if (B.length) h += '<p style="margin-top:6pt"><i>b) Đối với cá nhân/người phụ thuộc là người có quốc tịch nước ngoài hoặc người có quốc tịch Việt Nam sinh sống tại nước ngoài:</i></p>' +
+      if (B.length) h += '<p class="b"><i>b) Đối với cá nhân/người phụ thuộc là người có quốc tịch nước ngoài hoặc người có quốc tịch Việt Nam sinh sống tại nước ngoài:</i></p>' +
         '<table class="t" style="margin-top:4pt"><tr><th rowspan="2">Họ và tên</th><th rowspan="2">Ngày, tháng, năm sinh</th><th rowspan="2">Quốc tịch</th><th colspan="3">Thông tin Hộ chiếu</th><th rowspan="2">Địa chỉ nơi thường trú</th><th rowspan="2">Địa chỉ hiện tại</th><th rowspan="2">Điện thoại liên hệ</th><th rowspan="2">Email</th><th rowspan="2">Quan hệ của người phụ thuộc với cá nhân</th><th rowspan="2">Thời điểm bắt đầu tính giảm trừ</th><th rowspan="2">Thời điểm kết thúc tính giảm trừ</th></tr><tr><th>Số</th><th>Ngày cấp</th><th>Nơi cấp</th></tr>' +
         B.map(function (r) { return row([r.name, r.dob, r.nat, r.pp, r.ppDate, r.ppPlace, r.addr, r.curr, r.phone, r.email, r.rel, r.from, r.to], true); }).join('') + '</table>';
     }
-    if (Cc.length) h += '<p style="margin-top:6pt;font-weight:bold;font-style:italic">2. Đối với thay đổi thông tin đăng ký thuế của người nộp thuế, người phụ thuộc:</p>' +
-      '<p style="margin-top:6pt;text-align:justify">' + ctx + 'đăng ký thay đổi thông tin đăng ký thuế cho người phụ thuộc của tôi với các thông tin như sau:</p>' +
+    if (Cc.length) h += '<p class="b" style="font-weight:bold;font-style:italic">2. Đối với thay đổi thông tin đăng ký thuế của người nộp thuế, người phụ thuộc:</p>' +
+      '<p class="b">' + ctx + 'đăng ký thay đổi thông tin đăng ký thuế cho người phụ thuộc của tôi với các thông tin như sau:</p>' +
       '<table class="t" style="margin-top:4pt"><tr><th>Họ và tên</th><th>Mã số thuế</th><th>Chỉ tiêu</th><th>Thông tin đăng ký cũ</th><th>Thông tin đăng ký mới</th></tr>' +
       Cc.map(function (r) { return row([r.name, r.mst, r.field, r.old, r.neu], true); }).join('') + '</table>';
-    h += '<p style="margin-top:6pt;font-weight:bold;text-decoration:underline">Hồ sơ, tài liệu đính kèm:</p>' +
-      docs.map(function (t, k) { return '<p>' + (k + 1) + '. ' + esc(t) + '</p>'; }).join('') +
-      '<p style="margin-top:6pt;text-align:justify">Tôi hoàn toàn chịu trách nhiệm trước pháp luật về thông tin đăng ký thuế, đăng ký giảm trừ gia cảnh của người phụ thuộc của tôi trên giấy ủy quyền này./.</p>' +
+    h += '<p class="b" style="font-weight:bold;text-decoration:underline">Hồ sơ, tài liệu đính kèm:</p>' +
+      docs.map(function (t, k) { return '<p class="b" style="margin-top:0">' + (k + 1) + '. ' + esc(t) + '</p>'; }).join('') +
+      '<p class="b">Tôi hoàn toàn chịu trách nhiệm trước pháp luật về thông tin đăng ký thuế, đăng ký giảm trừ gia cảnh của người phụ thuộc của tôi trên giấy ủy quyền này./.</p>' +
       signBlock('NGƯỜI ỦY QUYỀN', '(Ký, ghi rõ họ tên)', d.name, d.date);
     return h;
   }
@@ -66,18 +72,18 @@ window.SDX = (function () {
     var docs = d.docs && d.docs.length ? d.docs : [DOTS + DOTS, DOTS + DOTS];
     return formHead('07/XN-NPT-TNCN') +
       '<p style="text-align:center;font-weight:bold;font-size:14pt;margin-top:18pt">BẢNG KÊ KHAI VỀ NGƯỜI PHẢI TRỰC TIẾP NUÔI DƯỠNG</p>' +
-      '<p style="margin-top:6pt;font-weight:bold">I. Thông tin chung</p>' +
-      '<p style="margin-top:3pt">[1] Họ và tên người nộp thuế: <b>' + esc(d.name || DOTS) + '</b></p>' +
-      '<p>[2] Mã số thuế: <b>' + esc(d.mst || DOTS) + '</b></p>' +
-      '<p>[3] Nơi cấp: <b>' + esc(d.noiCap || DOTS) + '</b></p>' +
-      '<p>[4] Nơi ở hiện tại: <b>' + esc(d.noiO || DOTS) + '</b></p>' +
-      '<p style="margin-top:6pt;text-align:justify">Tôi kê khai những người phụ thuộc sau đây đang sống cùng tôi và tôi có nghĩa vụ nuôi dưỡng theo quy định tại điểm đ khoản 2 Điều 47 Nghị định số 253/2026/NĐ-CP quy định chi tiết một số điều và biện pháp để tổ chức, hướng dẫn thi hành Luật Thuế thu nhập cá nhân:</p>' +
+      '<p class="b" style="font-weight:bold">I. Thông tin chung</p>' +
+      '<p class="b">[1] Họ và tên người nộp thuế: <b>' + esc(d.name || DOTS) + '</b></p>' +
+      '<p class="b" style="margin-top:0">[2] Mã số thuế: <b>' + esc(d.mst || DOTS) + '</b></p>' +
+      '<p class="b" style="margin-top:0">[3] Nơi cấp: <b>' + esc(d.noiCap || DOTS) + '</b></p>' +
+      '<p class="b" style="margin-top:0">[4] Nơi ở hiện tại: <b>' + esc(d.noiO || DOTS) + '</b></p>' +
+      '<p class="b">Tôi kê khai những người phụ thuộc sau đây đang sống cùng tôi và tôi có nghĩa vụ nuôi dưỡng theo quy định tại điểm đ khoản 2 Điều 47 Nghị định số 253/2026/NĐ-CP quy định chi tiết một số điều và biện pháp để tổ chức, hướng dẫn thi hành Luật Thuế thu nhập cá nhân:</p>' +
       '<table class="t" style="margin-top:6pt"><tr><th>STT</th><th>Họ và tên người phụ thuộc</th><th>Ngày, tháng, năm sinh</th><th>Số định danh cá nhân/ Mã số thuế/ Hộ chiếu</th><th>Quan hệ với người nộp thuế</th><th>Nơi ở hiện tại của người phụ thuộc</th><th>Tỷ lệ suy giảm khả năng lao động (%)</th><th>Thu nhập bình quân tháng trong năm (đồng)</th></tr>' +
       '<tr><td>[5]</td><td>[6]</td><td>[7]</td><td>[8]</td><td>[9]</td><td>[10]</td><td>[11]</td><td>[12]</td></tr>' +
       (d.rows || []).map(function (r, k) { return row([k + 1, r.name, r.dob, r.id, r.rel, r.curr, r.tl, r.inc]); }).join('') + '</table>' +
-      '<p style="margin-top:6pt;font-weight:bold">II. Hồ sơ, tài liệu đính kèm (nếu có)</p>' +
-      docs.map(function (t, k) { return '<p>' + (k + 1) + '. ' + esc(t) + '</p>'; }).join('') +
-      '<p style="margin-top:6pt;text-align:justify">Tôi cam đoan những nội dung kê khai trên là đúng sự thật và chịu trách nhiệm trước pháp luật về những nội dung đã khai./.</p>' +
+      '<p class="b" style="font-weight:bold">II. Hồ sơ, tài liệu đính kèm (nếu có)</p>' +
+      docs.map(function (t, k) { return '<p class="b" style="margin-top:0">' + (k + 1) + '. ' + esc(t) + '</p>'; }).join('') +
+      '<p class="b">Tôi cam đoan những nội dung kê khai trên là đúng sự thật và chịu trách nhiệm trước pháp luật về những nội dung đã khai./.</p>' +
       signBlock('NGƯỜI LÀM ĐƠN', '(Ký, ghi rõ họ tên/ xác nhận điện tử)', d.name, d.date);
   }
 
@@ -91,13 +97,32 @@ window.SDX = (function () {
   window.addEventListener('resize', function () { fitPapers(); });
   function sheet(body) { return '<div class="a4 doc">' + body + '</div>'; }
 
+  /* Đưa định dạng vào thẳng từng thẻ để Word/LibreOffice hiển thị đúng chuẩn */
+  function wordify(body) {
+    var CELL = 'border:1px solid #000;padding:3pt;vertical-align:middle;text-align:center;font-family:\'Times New Roman\';font-size:10pt;line-height:120%;';
+    var merge = function (tag, extra) {
+      return function (m, attrs) {
+        if (/style="/.test(attrs)) return '<' + tag + attrs.replace(/style="/, 'style="' + extra);
+        return '<' + tag + ' style="' + extra + '"' + attrs;
+      };
+    };
+    body = body.replace(/<table class="t"[\s\S]*?<\/table>/g, function (t) {
+      return t.replace(/^<table class="t"/, '<table class="t" border="1" cellspacing="0" cellpadding="3" width="100%" style="border-collapse:collapse;width:100%"')
+        .replace(/<td([^>]*)>/g, function (m, a) { return merge('td', CELL)(m, a) + '>'; })
+        .replace(/<th([^>]*)>/g, function (m, a) { return merge('th', CELL + 'font-weight:bold;')(m, a) + '>'; });
+    });
+    body = body.replace(/<p class="b"([^>]*)>/g, function (m, a) { return merge('p', 'margin:6pt 0 0 0;text-indent:1cm;text-align:justify;font-family:\'Times New Roman\';font-size:13pt;')(m, a) + '>'; });
+    body = body.replace(/<p(?![^>]*class="b")([^>]*)>/g, function (m, a) { return merge('p', 'margin:0;font-family:\'Times New Roman\';font-size:13pt;')(m, a) + '>'; });
+    return body;
+  }
+
   /* Bản Word (.doc) – Times New Roman 13, lề trên/dưới 20mm, trái 30mm, phải 15mm */
   function wordDoc(title, body, landscape) {
     var size = landscape ? 'size:841.9pt 595.3pt;mso-page-orientation:landscape;' : 'size:595.3pt 841.9pt;';
     var pg = '@page{' + size.replace('mso-page-orientation:landscape;', '') + 'margin:20mm 15mm 20mm 30mm}';
     return '﻿<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>' + esc(title) + '</title>' +
-      '<style>' + pg + '@page WordSection1{' + size + 'margin:20mm 15mm 20mm 30mm;}div.WordSection1{page:WordSection1;}' + DOC_CSS.replace('.doc{', 'body{').split('.doc ').join('') + '</style></head>' +
-      '<body><div class="WordSection1">' + body.split('<table class="t"').join('<table class="t" border="1" cellspacing="0" cellpadding="3" width="100%" style="font-size:10pt;border-collapse:collapse"') + '</div></body></html>';
+      '<style>' + pg + '@page WordSection1{' + size + 'margin:20mm 15mm 20mm 30mm;}div.WordSection1{page:WordSection1;}' + WORD_CSS + '</style></head>' +
+      '<body><div class="WordSection1">' + wordify(body) + '</div></body></html>';
   }
 
   /* In ra PDF: chỉ in văn bản được chọn */
@@ -140,7 +165,10 @@ window.SDX = (function () {
         margin: [20, 15, 20, 30], filename: slug(file) + '.pdf',
         image: { type: 'jpeg', quality: 0.95 }, html2canvas: { scale: 2.5, backgroundColor: '#ffffff', useCORS: true, scrollY: 0 },
         jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }, pagebreak: { mode: ['css', 'legacy'], avoid: ['tr', 'p'] }
-      }).from(holder.firstChild).save();
+      }).from(holder.firstChild).toPdf().get('pdf').then(function (pdf) {
+        var n = pdf.internal.getNumberOfPages();
+        for (var i = 2; i <= n; i++) { pdf.setPage(i); pdf.setFont('times', 'normal'); pdf.setFontSize(13); pdf.setTextColor(0); pdf.text(String(i), 105, 12, { align: 'center' }); }
+      }).save();
     }).then(function () { holder.remove(); }, function (e) { holder.remove(); printDoc(body); });
   }
 
