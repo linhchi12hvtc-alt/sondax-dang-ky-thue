@@ -11,8 +11,8 @@ window.SDX = (function () {
   var DOC_CSS =
     '.doc{font-family:"Times New Roman",Tinos,serif;font-size:13pt;line-height:1.3;color:#000}' +
     '.doc p{margin:0}' +
-    '.doc table.t{border-collapse:collapse;width:100%}' +
-    '.doc table.t th,.doc table.t td{border:1px solid #000;padding:3pt;vertical-align:middle;text-align:center;font-size:11pt;line-height:1.2}' +
+    '.doc table.t{border-collapse:collapse;width:100%;table-layout:fixed}' +
+    '.doc table.t th,.doc table.t td{border:1px solid #000;padding:3pt;vertical-align:middle;text-align:center;font-size:10pt;line-height:1.2;overflow-wrap:anywhere;word-break:break-word}' +
     '.doc table.l{border-collapse:collapse;width:100%}.doc table.l td{border:none;vertical-align:top;padding:0}';
   function formHead(code) {
     return '<table class="l"><tr><td style="width:58%"></td><td style="text-align:center"><table border="1" cellspacing="0" cellpadding="4" style="border-collapse:collapse;width:100%"><tr><td style="border:1px solid #000;padding:4pt 8pt;text-align:center;font-size:11pt;line-height:1.3">Mẫu số: <b>' + code + '</b><br><i>(Kèm theo Thông tư số 90/2026/TT-BTC ngày 30 tháng 6 năm 2026 của Bộ trưởng Bộ Tài chính)</i></td></tr></table></td></tr></table>' +
@@ -24,7 +24,12 @@ window.SDX = (function () {
       '<p><i>' + esc(C.PLACE) + ', ngày ' + esc(date || today()) + '</i></p><p style="font-weight:bold">' + who + '</p><p><i>' + note + '</i></p>' +
       '<p style="height:70pt">&nbsp;</p><p style="font-weight:bold">' + esc(name || '') + '</p></td></tr></table>';
   }
-  function row(cells, leftFirst) { return '<tr>' + cells.map(function (c, k) { return '<td' + (leftFirst && k === 0 ? ' style="text-align:left"' : '') + '>' + esc(c) + '</td>'; }).join('') + '</tr>'; }
+  function row(cells, leftFirst) {
+    return '<tr>' + cells.map(function (c, k) {
+      var st = (leftFirst && k === 0 ? 'text-align:left;' : '') + (/^[0-9\-]{10,}$|@/.test(String(c || '')) ? 'font-size:9pt;word-break:break-all;' : '');
+      return '<td' + (st ? ' style="' + st + '"' : '') + '>' + esc(c) + '</td>';
+    }).join('') + '</tr>';
+  }
 
   /* Giấy ủy quyền 41/UQ-ĐKT (TT 90/2026) – phần người phụ thuộc */
   function uqBody(d) {
@@ -104,6 +109,39 @@ window.SDX = (function () {
     var done = function () { document.body.classList.remove('printing'); window.removeEventListener('afterprint', done); };
     window.addEventListener('afterprint', done);
     setTimeout(function () { try { window.print(); } catch (e) {} setTimeout(done, 1500); }, 60);
+  }
+
+  /* Tải file trực tiếp (không mở hộp thoại in) */
+  function slug(s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').replace(/[^A-Za-z0-9 _.-]+/g, ' ').replace(/\s+/g, ' ').trim(); }
+  function saveBlob(blob, name) {
+    var a = document.createElement('a'), url = URL.createObjectURL(blob);
+    a.href = url; a.download = name; document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 2000);
+  }
+  function downloadWord(title, body, file) { saveBlob(new Blob([wordDoc(title, body, false)], { type: 'application/msword' }), slug(file) + '.doc'); }
+  var libP = null;
+  function loadPdfLib() {
+    if (window.html2pdf) return Promise.resolve(window.html2pdf);
+    if (!libP) libP = new Promise(function (res, rej) {
+      var s = document.createElement('script'); s.src = 'assets/vendor/html2pdf.bundle.min.js';
+      s.onload = function () { window.html2pdf ? res(window.html2pdf) : rej(new Error('pdf')); }; s.onerror = function () { libP = null; rej(new Error('pdf')); };
+      document.head.appendChild(s);
+    });
+    return libP;
+  }
+  function downloadPdf(body, file) {
+    var holder = document.createElement('div');
+    holder.setAttribute('style', 'position:fixed;left:0;top:0;z-index:-1000;width:165mm;background:#fff;pointer-events:none');
+    holder.innerHTML = '<div class="doc" style="width:165mm;background:#fff">' + body + '</div>';
+    document.body.appendChild(holder);
+    var fontsReady = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+    return Promise.all([loadPdfLib(), fontsReady]).then(function (r) {
+      return r[0]().set({
+        margin: [20, 15, 20, 30], filename: slug(file) + '.pdf',
+        image: { type: 'jpeg', quality: 0.95 }, html2canvas: { scale: 2.5, backgroundColor: '#ffffff', useCORS: true, scrollY: 0 },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }, pagebreak: { mode: ['css', 'legacy'], avoid: ['tr', 'p'] }
+      }).from(holder.firstChild).save();
+    }).then(function () { holder.remove(); }, function (e) { holder.remove(); printDoc(body); });
   }
 
   /* Đọc và nén file tải lên */
@@ -186,6 +224,6 @@ window.SDX = (function () {
 
   try { var st = document.createElement('style'); st.textContent = DOC_CSS; document.head.appendChild(st); } catch (e) {}
 
-  return { C: C, esc: esc, today: today, dmy: dmy, mmyy: mmyy, uqBody: uqBody, bkBody: bkBody, sheet: sheet, fitPapers: fitPapers, wordDoc: wordDoc, printDoc: printDoc,
+  return { C: C, esc: esc, today: today, dmy: dmy, mmyy: mmyy, uqBody: uqBody, bkBody: bkBody, sheet: sheet, fitPapers: fitPapers, downloadPdf: downloadPdf, downloadWord: downloadWord, wordDoc: wordDoc, printDoc: printDoc,
     readFiles: readFiles, submit: submit, fld: fld, box: box, check: check, fileField: fileField, stepsNav: stepsNav, validate: validate, DOC_CSS: DOC_CSS };
 })();

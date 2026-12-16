@@ -133,10 +133,10 @@
   function papers() {
     if (!full()) return '';
     var h = '<h2 style="margin:28px 0 0;font-size:18px">Giấy ủy quyền của bạn</h2><p class="lead" style="font-size:14px;margin-top:4px">Được lập tự động từ thông tin vừa kê khai. Kiểm tra kỹ họ tên, ngày sinh, số định danh và thời điểm giảm trừ; nếu cần sửa, quay lại bước tương ứng.</p>' +
-      '<div style="margin-top:12px"><button type="button" class="btn out" data-act="print" data-v="uq">Tải giấy ủy quyền (PDF)</button></div>' +
+      '<div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:12px"><button type="button" class="btn out" data-act="pdf" data-v="uq">Tải giấy ủy quyền (PDF)</button><button type="button" class="btn ghost" data-act="word" data-v="uq">Tải bản Word</button></div>' +
       '<div class="paper">' + X.sheet(X.uqBody(uqData())) + '</div>';
     if (anyKhac()) h += '<h2 style="margin:28px 0 0;font-size:18px">Bảng kê 07/XN-NPT-TNCN</h2><p class="lead" style="font-size:14px;margin-top:4px">Dành cho người phụ thuộc là người thân không nơi nương tựa. In, ký và nộp bản gốc cùng giấy ủy quyền.</p>' +
-      '<div style="margin-top:12px"><button type="button" class="btn out" data-act="print" data-v="bk">Tải bảng kê 07 (PDF)</button></div>' +
+      '<div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:12px"><button type="button" class="btn out" data-act="pdf" data-v="bk">Tải bảng kê 07 (PDF)</button><button type="button" class="btn ghost" data-act="word" data-v="bk">Tải bản Word</button></div>' +
       '<div class="paper">' + X.sheet(X.bkBody(bkData())) + '</div>';
     return h;
   }
@@ -151,8 +151,8 @@
   function viewDone() {
     var h = '<div class="done"><svg aria-hidden="true" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#15803D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-6"/></svg>' +
       '<h1>Hoàn tất kê khai</h1><p>Phòng Nhân sự đã nhận thông tin, mã hồ sơ <strong style="color:#14213D">' + esc(S.code) + '</strong>.</p>';
-    if (full()) h += '<div style="margin-top:24px;display:flex;flex-wrap:wrap;gap:12px;justify-content:center"><button type="button" class="btn" data-act="print" data-v="uq">Tải giấy ủy quyền (PDF)</button>' +
-      (anyKhac() ? '<button type="button" class="btn out" data-act="print" data-v="bk">Tải bảng kê 07 (PDF)</button>' : '') + '</div>' +
+    if (full()) h += '<div style="margin-top:24px;display:flex;flex-wrap:wrap;gap:12px;justify-content:center"><button type="button" class="btn " data-act="pdf" data-v="uq">Tải giấy ủy quyền (PDF)</button><button type="button" class="btn ghost" data-act="word" data-v="uq">Tải bản Word</button>' +
+      (anyKhac() ? '<button type="button" class="btn out" data-act="pdf" data-v="bk">Tải bảng kê 07 (PDF)</button><button type="button" class="btn ghost" data-act="word" data-v="bk">Tải bản Word</button>' : '') + '</div>' +
       '<div class="next"><div style="font-size:16px;font-weight:700">Bước tiếp theo</div><ol><li>In giấy ủy quyền vừa tải' + (anyKhac() ? ' và bảng kê 07/XN-NPT-TNCN' : '') + '</li><li>Ký và ghi rõ họ tên</li><li>Nộp bản gốc cho Phòng Nhân sự trước ngày <strong style="color:#92400E">' + C.DEADLINE + '</strong></li></ol></div>';
     else h += '<p>Không cần giấy ủy quyền. Phòng Nhân sự đối chiếu thông tin người phụ thuộc trên hệ thống thuế và áp dụng giảm trừ khi tính thuế thu nhập cá nhân hằng tháng.</p>';
     return h + '<a class="btn ghost" style="margin-top:24px" href="nguoi-phu-thuoc.html">Về trang hướng dẫn</a></div>';
@@ -198,7 +198,15 @@
     else if (a === 'add') { S.seq++; S.deps.push(newDep(S.seq)); render(); }
     else if (a === 'rm') { if (S.deps.length > 1) { S.deps.splice(j, 1); render(); } }
     else if (a === 'rmfile') { S.deps[+b.getAttribute('data-key').slice(3)].files.splice(+b.getAttribute('data-k'), 1); render(); }
-    else if (a === 'print') X.printDoc(b.getAttribute('data-v') === 'bk' ? X.bkBody(bkData()) : X.uqBody(uqData()));
+    else if (a === 'pdf' || a === 'word') {
+      var bk = b.getAttribute('data-v') === 'bk', body = bk ? X.bkBody(bkData()) : X.uqBody(uqData());
+      var file = (bk ? 'Bang ke 07-XN-NPT-TNCN - ' : 'Giay uy quyen 41-UQ-DKT - ') + (M('name') || 'nguoi lao dong');
+      if (a === 'word') X.downloadWord(bk ? 'Bảng kê 07/XN-NPT-TNCN' : 'Giấy ủy quyền 41/UQ-ĐKT', body, file);
+      else if (!b.disabled) {
+        var label = b.innerHTML; b.disabled = true; b.innerHTML = 'Đang tạo PDF…';
+        X.downloadPdf(body, file).then(function () { b.disabled = false; b.innerHTML = label; });
+      }
+    }
     else if (a === 'back') go(Math.max(0, S.i - 1));
     else if (a === 'next') {
       if (S.busy) return;
