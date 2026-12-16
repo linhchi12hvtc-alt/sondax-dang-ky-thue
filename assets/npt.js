@@ -153,7 +153,7 @@
       '<h1>Hoàn tất kê khai</h1><p>Phòng Nhân sự đã nhận thông tin, mã hồ sơ <strong style="color:#14213D">' + esc(S.code) + '</strong>.</p>';
     if (full()) h += '<div style="margin-top:24px;display:flex;flex-wrap:wrap;gap:12px;justify-content:center"><button type="button" class="btn" data-act="print" data-v="uq">Tải giấy ủy quyền (PDF)</button>' +
       (anyKhac() ? '<button type="button" class="btn out" data-act="print" data-v="bk">Tải bảng kê 07 (PDF)</button>' : '') + '</div>' +
-      '<div class="next"><div style="font-size:16px;font-weight:700">Bước tiếp theo</div><ol><li>In giấy ủy quyền vừa tải' + (anyKhac() ? ' và bảng kê 07/XN-NPT-TNCN' : '') + '</li><li>Ký và ghi rõ họ tên</li><li>Nộp bản gốc cho Phòng Nhân sự trước <strong style="color:#92400E">' + C.DEADLINE + '</strong></li></ol></div>';
+      '<div class="next"><div style="font-size:16px;font-weight:700">Bước tiếp theo</div><ol><li>In giấy ủy quyền vừa tải' + (anyKhac() ? ' và bảng kê 07/XN-NPT-TNCN' : '') + '</li><li>Ký và ghi rõ họ tên</li><li>Nộp bản gốc cho Phòng Nhân sự trước ngày <strong style="color:#92400E">' + C.DEADLINE + '</strong></li></ol></div>';
     else h += '<p>Không cần giấy ủy quyền. Phòng Nhân sự đối chiếu thông tin người phụ thuộc trên hệ thống thuế và áp dụng giảm trừ khi tính thuế thu nhập cá nhân hằng tháng.</p>';
     return h + '<a class="btn ghost" style="margin-top:24px" href="nguoi-phu-thuoc.html">Về trang hướng dẫn</a></div>';
   }

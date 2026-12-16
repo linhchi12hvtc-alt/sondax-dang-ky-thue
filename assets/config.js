@@ -7,7 +7,7 @@ window.SDX_CONFIG = {
   TAX_OFFICE: 'Cục Thuế thành phố Hà Nội',
   PLACE: 'Hà Nội',
   DEDUCT_FROM: '01/2027',
-  DEADLINE: '18/12/2026',
+  DEADLINE: '25/12/2026',
   HR_EMAIL: 'hr@sondaxtravel.com',
   HR_CONTACT: 'Minh Chi · 0352 026 313'
 };
