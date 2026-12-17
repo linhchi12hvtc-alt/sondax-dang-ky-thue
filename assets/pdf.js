@@ -116,7 +116,7 @@
       P(['[3] Nơi cấp: ', { text: d.noiCap || DOTS, bold: true }], { margin: [0, 0, 0, 0] }),
       P(['[4] Nơi ở hiện tại: ', { text: d.noiO || DOTS, bold: true }], { margin: [0, 0, 0, 0] }),
       P('Tôi kê khai những người phụ thuộc sau đây đang sống cùng tôi và tôi có nghĩa vụ nuôi dưỡng theo quy định tại điểm đ khoản 2 Điều 47 Nghị định số 253/2026/NĐ-CP quy định chi tiết một số điều và biện pháp để tổ chức, hướng dẫn thi hành Luật Thuế thu nhập cá nhân:'),
-      table([24, '*', 52, 64, 50, 66, 46, 52],
+      table([22, '*', 50, 62, 46, 62, 40, 50],
         [['STT', 'Họ và tên người phụ thuộc', 'Ngày, tháng, năm sinh', 'Số định danh cá nhân/ Mã số thuế/ Hộ chiếu', 'Quan hệ với người nộp thuế', 'Nơi ở hiện tại của người phụ thuộc', 'Tỷ lệ suy giảm khả năng lao động (%)', 'Thu nhập bình quân tháng trong năm (đồng)'].map(function (t) { return th(t, 9); }),
          ['[5]', '[6]', '[7]', '[8]', '[9]', '[10]', '[11]', '[12]'].map(function (t) { return th(t, 9, { bold: false }); })],
         (d.rows || []).map(function (r, k) { return [String(k + 1), r.name, r.dob, r.id, r.rel, r.curr, r.tl, r.inc]; }), 10),
