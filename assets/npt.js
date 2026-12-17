@@ -64,8 +64,7 @@
         '<div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:4px 24px">' + X.check('d.' + j + '.nlhv', d.v.nlhv, 'Mất năng lực hành vi dân sự') + X.check('d.' + j + '.kt', d.v.kt, 'Là người khuyết tật') + '</div>' +
         '<div class="grid" style="margin-top:12px">' + fld('Tỷ lệ suy giảm khả năng lao động (%)', p + 'tl', dv(d, 'tl'), { im: 'numeric', ph: 'Nếu có', pattern: '[0-9]{1,3}', title: 'Số từ 0 đến 100' }) +
         fld('Thu nhập bình quân tháng trong năm (đồng)', p + 'inc', dv(d, 'inc'), { req: inc, im: 'numeric', ph: '0 nếu không có thu nhập' }) + '</div></div>';
-      if (isNew) h += '<p class="info" style="margin-top:16px">Thời điểm bắt đầu tính giảm trừ: <strong>' + C.DEDUCT_FROM + '</strong></p>';
-      else h += '<div class="sub"><div class="t">Ngừng giảm trừ</div><div class="grid">' + fld('Thời điểm kết thúc tính giảm trừ (nếu ngừng)', p + 'to', dv(d, 'to'), { im: 'numeric', ph: 'MM/YYYY', max: 7, fmt: 'mmyy', pattern: '(0[1-9]|1[0-2])/[0-9]{4}', title: 'Ví dụ: 12/2026' }) + '</div></div>';
+      if (!isNew) h += '<div class="sub"><div class="t">Ngừng giảm trừ</div><div class="grid">' + fld('Thời điểm kết thúc tính giảm trừ (nếu ngừng)', p + 'to', dv(d, 'to'), { im: 'numeric', ph: 'MM/YYYY', max: 7, fmt: 'mmyy', pattern: '(0[1-9]|1[0-2])/[0-9]{4}', title: 'Ví dụ: 12/2026' }) + '</div></div>';
       if (S.deps.length > 1) h += '<button type="button" class="rm" data-act="rm" data-j="' + j + '">Xóa người này</button>';
       h += '</fieldset>';
     });
@@ -80,7 +79,7 @@
       h += '<fieldset class="dep"><legend>Người phụ thuộc ' + (j + 1) + '</legend><div class="grid" style="margin-top:12px">' +
         fld('Họ và tên', p + 'name', dv(d, 'name'), { req: 1, fmt: 'upper' }) +
         fld('Mã số thuế / số định danh của người phụ thuộc', p + 'mstNpt', dv(d, 'mstNpt'), { req: 1, im: 'numeric' }) + relSel(d, j) +
-        '<div class="f"><span>Tính giảm trừ tại Sondax Travel từ tháng</span><div style="min-height:48px;display:flex;align-items:center;padding:0 14px;border:1px solid #E2E8F0;border-radius:8px;background:#F8FAFC;font-size:16px;font-weight:600;color:#14213D">' + C.DEDUCT_FROM + '</div></div></div>' +
+        '</div>' +
         (d.rel === 'khac' ? khacBox(d, j) : '') +
         (S.deps.length > 1 ? '<button type="button" class="rm" data-act="rm" data-j="' + j + '">Xóa người này</button>' : '') + '</fieldset>';
     });
