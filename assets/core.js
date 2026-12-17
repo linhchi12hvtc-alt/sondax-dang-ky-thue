@@ -221,7 +221,7 @@ window.SDX = (function () {
     var ctl;
     if (o.opts) ctl = '<select' + attrs + '>' + o.opts.map(function (p) { return '<option value="' + esc(p[0]) + '"' + (String(val) === String(p[0]) ? ' selected' : '') + '>' + esc(p[1]) + '</option>'; }).join('') + '</select>';
     else ctl = '<input type="' + (o.type || 'text') + '"' + attrs + ' value="' + esc(val) + '"' + (o.type === 'date' ? ' max="' + new Date().toISOString().slice(0, 10) + '"' : '') + '>';
-    return '<label class="f"><span>' + label + star(o.req) + '</span>' + ctl + '</label>';
+    return '<label class="f"><span>' + label + star(o.req) + '</span>' + ctl + (o.help ? '<small class="hint">' + o.help + '</small>' : '') + '</label>';
   }
   function box(title, inner, style) { return '<div class="box"' + (style ? ' style="' + style + '"' : '') + '>' + (title ? '<h2>' + title + '</h2>' : '') + '<div class="grid">' + inner + '</div></div>'; }
   function check(key, checked, html, req) { return '<label class="ck"><input type="checkbox" data-c="' + key + '"' + (checked ? ' checked' : '') + (req ? ' required' : '') + '><span>' + html + star(req) + '</span></label>'; }

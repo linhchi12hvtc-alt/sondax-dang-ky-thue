@@ -3,9 +3,9 @@
   var X = SDX, C = X.C, esc = X.esc, fld = X.fld;
   var app = document.getElementById('app'), stepsEl = document.getElementById('steps');
   var S = { i: 0, err: '', path: 'full', me: {}, ck: {}, deps: [newDep(1)], seq: 1, busy: false, code: '' };
-  function newDep(id) { return { id: id, chg: false, nn: false, rel: 'con', v: {}, files: [] }; }
+  function newDep(id) { return { id: id, chg: false, nn: false, rel: 'con', age: 'u18', v: {}, files: [] }; }
   var RELS = [['con', 'Con'], ['vc', 'Vợ / chồng'], ['cm', 'Cha / mẹ đẻ'], ['cmvc', 'Cha / mẹ vợ, chồng'], ['dk', 'Cha dượng / mẹ kế'], ['khac', 'Người thân khác (anh chị em, ông bà, cô dì chú bác, cháu ruột)']];
-  var RELN = { con: 'Con', vc: 'Vợ/chồng', cm: 'Cha/mẹ đẻ', cmvc: 'Cha/mẹ vợ/chồng', dk: 'Cha dượng/mẹ kế', khac: 'Người thân khác' };
+  var RELN = { con: 'Con', vc: 'Vợ/chồng', cm: 'Cha/mẹ đẻ', cmvc: 'Cha/mẹ vợ/chồng', dk: 'Cha dượng/mẹ kế', cmn: 'Cha/mẹ nuôi', khac: 'Người thân khác' };
   var CH = { dob: 'Ngày sinh', id: 'Số định danh cá nhân', pp: 'Số hộ chiếu', ppDate: 'Ngày cấp hộ chiếu', ppPlace: 'Nơi cấp hộ chiếu', addr: 'Địa chỉ thường trú', curr: 'Nơi ở hiện tại', inc: 'Thu nhập bình quân tháng', to: 'Thời điểm kết thúc tính giảm trừ' };
   var full = function () { return S.path === 'full'; };
   var keys = function () { return full() ? ['me', 'npt', 'docs', 'review', 'done'] : ['me', 'tnpt', 'tdocs', 'review', 'done']; };
@@ -20,11 +20,11 @@
     return '<h1>Thông tin người lao động</h1><div class="opts">' + P.map(function (o) { return '<button type="button" class="opt' + (S.path === o[0] ? ' on' : '') + '" data-act="path" data-v="' + o[0] + '" aria-pressed="' + (S.path === o[0]) + '"><b>' + o[1] + '</b><span>' + o[2] + '</span></button>'; }).join('') + '</div>' +
       X.box('Thông tin của bạn',
         fld('Họ và tên (chữ in hoa)', 'me.name', M('name'), { req: 1, ph: 'NGUYỄN VĂN A', fmt: 'upper' }) +
-        fld('Mã số thuế / số định danh cá nhân', 'me.mst', M('mst'), { req: 1, im: 'numeric', ph: '10 hoặc 12 số', pattern: '[0-9]{10}|[0-9]{12}|[0-9]{10}-[0-9]{3}', title: '10 hoặc 12 chữ số' }) +
+        fld('Mã số thuế / số định danh cá nhân', 'me.mst', M('mst'), { req: 1, im: 'numeric', ph: '10 hoặc 12 số', pattern: '[0-9]{10}|[0-9]{12}|[0-9]{10}-[0-9]{3}', title: '10 hoặc 12 chữ số', help: 'Thường là số CCCD 12 số. Tra cứu trên VNeID: Ví giấy tờ → Thông tin thuế.' }) +
         fld('Điện thoại liên hệ', 'me.phone', M('phone'), { req: 1, type: 'tel', ph: '09xx xxx xxx' }) +
         fld('Email', 'me.email', M('email'), { req: 1, type: 'email', ph: 'ten@sondaxtravel.com' }) +
         fld('Mã nhân viên', 'me.emp', M('emp'), { ph: 'NV0123' }) + fld('Phòng ban', 'me.dept', M('dept'), { ph: 'Điều hành tour' })) +
-      '<div style="margin-top:20px">' + X.check('one', S.ck.one, 'Tôi chỉ đăng ký giảm trừ gia cảnh cho người phụ thuộc tại ' + C.COMPANY_LEGAL + ' (trường hợp có thu nhập từ nhiều nơi, chỉ đăng ký tại một đơn vị)', true) + '</div>' +
+      '<div style="margin-top:20px">' + X.check('one', S.ck.one, 'Tôi chỉ đăng ký người phụ thuộc tại ' + C.COMPANY_LEGAL + ' (nếu bạn có thu nhập ở nơi khác, không đăng ký trùng ở nơi đó)', true) + '</div>' +
       '<p class="lead" style="font-size:14px">Chưa có mã số thuế cá nhân? Vui lòng liên hệ Phòng Nhân sự (<a href="mailto:hr@sondaxtravel.com">hr@sondaxtravel.com</a> · Minh Chi <a href="tel:0352026313">0352 026 313</a>) để được hỗ trợ.</p>';
   }
 
@@ -40,31 +40,56 @@
   }
 
   /* ---------- Bước 2 (đăng ký mới / thay đổi) ---------- */
+  var GRP = [['con', 'Con'], ['vc', 'Vợ / chồng'], ['cm', 'Cha / mẹ'], ['khac', 'Người thân khác']];
+  var CM = [['cm', 'Cha / mẹ đẻ'], ['cmvc', 'Cha / mẹ vợ hoặc chồng'], ['dk', 'Cha dượng / mẹ kế'], ['cmn', 'Cha / mẹ nuôi hợp pháp']];
+  var grpOf = function (r) { return /^(cm|cmvc|dk|cmn)$/.test(r) ? 'cm' : r; };
+  function pills(items, on, act, j) {
+    return '<div class="pills">' + items.map(function (o) { return '<button type="button" class="pill' + (on === o[0] ? ' on' : '') + '" data-act="' + act + '" data-j="' + j + '" data-v="' + o[0] + '" aria-pressed="' + (on === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div>';
+  }
+  function special(d, j, p) {
+    return '<div class="q">Người này có thuộc trường hợp đặc biệt nào không? <span style="font-weight:400;color:#64748B">(không bắt buộc)</span></div>' +
+      '<div style="margin-top:8px;display:flex;flex-direction:column;gap:6px">' +
+      X.check('d.' + j + '.kt', d.v.kt, 'Là người khuyết tật<small>Có giấy xác nhận khuyết tật do UBND xã, phường cấp.</small>') +
+      X.check('d.' + j + '.nlhv', d.v.nlhv, 'Mất năng lực hành vi dân sự') + '</div>' +
+      '<div class="grid" style="margin-top:12px">' + fld('Tỷ lệ suy giảm khả năng lao động (%)', p + 'tl', dv(d, 'tl'), { im: 'numeric', ph: 'Nếu có', pattern: '[0-9]{1,3}', title: 'Số từ 0 đến 100', help: 'Ghi theo biên bản giám định y khoa. Bỏ trống nếu không có.' }) + '</div>';
+  }
   function viewNpt() {
-    var h = '<h1>Người phụ thuộc</h1><p class="lead">Khai thông tin từng người phụ thuộc. Chọn "Thay đổi / ngừng giảm trừ" nếu người đó đã có mã số thuế và cần cập nhật thông tin hoặc dừng tính giảm trừ.</p><div style="margin-top:24px;display:flex;flex-direction:column;gap:20px">';
+    var h = '<h1>Người phụ thuộc</h1><p class="lead">Khai lần lượt từng người. Form chỉ hỏi những thông tin cần cho đúng trường hợp của bạn.</p><div style="margin-top:24px;display:flex;flex-direction:column;gap:20px">';
     S.deps.forEach(function (d, j) {
-      var isNew = !d.chg, inc = isNew && d.rel !== 'con', p = 'd.' + j + '.';
-      h += '<fieldset class="dep"><legend>Người phụ thuộc ' + (j + 1) + '</legend><div style="display:flex;flex-wrap:wrap;gap:8px">' +
-        '<button type="button" class="pill' + (isNew ? ' on' : '') + '" data-act="chg" data-j="' + j + '" data-v="0">Đăng ký lần đầu</button>' +
-        '<button type="button" class="pill' + (d.chg ? ' on' : '') + '" data-act="chg" data-j="' + j + '" data-v="1">Thay đổi / ngừng giảm trừ</button></div>';
-      if (d.chg) h += '<p style="margin:12px 0 0;font-size:14px;color:#92400E;line-height:1.6">Ghi họ tên và mã số thuế của người phụ thuộc; các mục khác chỉ điền thông tin có thay đổi. Ngừng giảm trừ: điền thời điểm kết thúc.</p>' +
-        '<div class="grid" style="margin-top:12px">' + fld('Mã số thuế của người phụ thuộc', p + 'mstNpt', dv(d, 'mstNpt'), { req: 1, im: 'numeric' }) + '</div>';
-      h += '<div class="sub"><div class="t">Thông tin người phụ thuộc</div><div class="grid">' +
-        fld('Họ và tên', p + 'name', dv(d, 'name'), { req: 1, ph: 'NGUYỄN THỊ B', fmt: 'upper' }) +
-        fld('Ngày, tháng, năm sinh', p + 'dob', dv(d, 'dob'), { req: isNew, type: 'date' }) +
-        fld('Quốc tịch', p + 'nat', d.nn ? 'nn' : 'vn', { rr: 1, opts: [['vn', 'Việt Nam'], ['nn', 'Nước ngoài']] }) +
-        fld('Số định danh cá nhân', p + 'id', dv(d, 'id'), { req: isNew && !d.nn, im: 'numeric', ph: '12 số', pattern: '[0-9]{12}', title: '12 chữ số', max: 12 }) +
-        relSel(d, j) + '</div></div>';
+      var isNew = !d.chg, g = grpOf(d.rel), p = 'd.' + j + '.';
+      h += '<fieldset class="dep"><legend>Người phụ thuộc ' + (j + 1) + '</legend>' +
+        '<div class="q">Mối quan hệ của người phụ thuộc với bạn <span class="r">*</span></div>' + pills(GRP, g, 'grp', j);
+      if (g === 'cm') h += '<div class="grid" style="margin-top:14px">' + fld('Cụ thể', p + 'rel', d.rel, { opts: CM }) + '</div>';
       if (d.rel === 'khac') h += khacBox(d, j);
+      h += '<div class="q">Người này đã từng được đăng ký người phụ thuộc chưa?</div>' +
+        pills([['0', 'Chưa, đăng ký lần đầu'], ['1', 'Rồi, cần cập nhật hoặc ngừng']], d.chg ? '1' : '0', 'chg', j);
+      h += '<div class="sub"><div class="t">Thông tin cơ bản</div><div class="grid">' +
+        fld('Họ và tên', p + 'name', dv(d, 'name'), { req: 1, ph: 'NGUYỄN THỊ B', fmt: 'upper', help: 'Ghi đúng như trên giấy khai sinh hoặc CCCD.' }) +
+        fld('Ngày sinh', p + 'dob', dv(d, 'dob'), { req: isNew, type: 'date' }) +
+        (d.nn ? '' : fld('Số định danh cá nhân', p + 'id', dv(d, 'id'), { req: isNew, im: 'numeric', ph: '12 số', pattern: '[0-9]{12}', title: '12 chữ số', max: 12, help: 'In trên CCCD, hoặc mục "Số định danh cá nhân" trên giấy khai sinh của con.' })) +
+        (d.chg ? fld('Mã số thuế của người này', p + 'mstNpt', dv(d, 'mstNpt'), { req: 1, im: 'numeric', help: 'Thường trùng với số định danh cá nhân.' }) : '') +
+        fld('Quốc tịch', p + 'nat', d.nn ? 'nn' : 'vn', { rr: 1, opts: [['vn', 'Việt Nam'], ['nn', 'Nước ngoài']] }) + '</div>' +
+        (d.chg ? '<p style="margin:12px 0 0;font-size:14px;color:#92400E;line-height:1.6">Chỉ điền mục có thay đổi; mục không đổi để trống.</p>' : '') + '</div>';
       if (d.nn) h += '<div class="sub"><div class="t">Hộ chiếu và địa chỉ</div><div class="grid">' +
         fld('Số hộ chiếu', p + 'pp', dv(d, 'pp'), { req: isNew }) + fld('Ngày cấp hộ chiếu', p + 'ppDate', dv(d, 'ppDate'), { req: isNew, type: 'date' }) +
         fld('Nơi cấp hộ chiếu', p + 'ppPlace', dv(d, 'ppPlace'), { req: isNew }) + fld('Địa chỉ thường trú', p + 'addr', dv(d, 'addr'), { req: isNew }) +
         fld('Nơi ở hiện tại', p + 'curr', dv(d, 'curr'), { req: isNew }) + '</div></div>';
-      h += '<div class="sub"><div class="t">Điều kiện giảm trừ</div><p style="margin:6px 0 0;font-size:14px;color:#475569;line-height:1.6">Không áp dụng với con dưới 18 tuổi. Người phụ thuộc khác: khai nếu thuộc trường hợp.</p>' +
-        '<div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:4px 24px">' + X.check('d.' + j + '.nlhv', d.v.nlhv, 'Mất năng lực hành vi dân sự') + X.check('d.' + j + '.kt', d.v.kt, 'Là người khuyết tật') + '</div>' +
-        '<div class="grid" style="margin-top:12px">' + fld('Tỷ lệ suy giảm khả năng lao động (%)', p + 'tl', dv(d, 'tl'), { im: 'numeric', ph: 'Nếu có', pattern: '[0-9]{1,3}', title: 'Số từ 0 đến 100' }) +
-        fld('Thu nhập bình quân tháng trong năm (đồng)', p + 'inc', dv(d, 'inc'), { req: inc, im: 'numeric', ph: '0 nếu không có thu nhập' }) + '</div></div>';
-      if (!isNew) h += '<div class="sub"><div class="t">Ngừng giảm trừ</div><div class="grid">' + fld('Thời điểm kết thúc tính giảm trừ (nếu ngừng)', p + 'to', dv(d, 'to'), { im: 'numeric', ph: 'MM/YYYY', max: 7, fmt: 'mmyy', pattern: '(0[1-9]|1[0-2])/[0-9]{4}', title: 'Ví dụ: 12/2026' }) + '</div></div>';
+      if (g === 'con') {
+        h += '<div class="sub"><div class="t">Con bao nhiêu tuổi?</div>' + pills([['u18', 'Dưới 18 tuổi'], ['o18', 'Từ 18 tuổi trở lên']], d.age, 'age', j);
+        if (d.age === 'u18') h += '<p class="note ok">Con dưới 18 tuổi không cần khai thu nhập hay điều kiện gì thêm.</p>';
+        else {
+          h += '<div class="grid">' +
+            fld('Con có đang đi học không?', p + 'hoc', dv(d, 'hoc') || 'co', { req: 1, rr: 1, opts: [['co', 'Có, đang học đại học / cao đẳng / trung cấp / học nghề'], ['khong', 'Không đi học']], help: 'Con từ 18 tuổi chỉ được tính khi đang đi học (hoặc khuyết tật, không có khả năng lao động).' }) +
+            fld('Thu nhập trung bình mỗi tháng của con (đồng)', p + 'inc', dv(d, 'inc'), { req: isNew, im: 'numeric', ph: 'Ví dụ: 2.000.000', help: 'Gồm cả tiền làm thêm. Ghi 0 nếu không có.' }) + '</div>';
+          if (d.v.hoc === 'khong') h += special(d, j, p);
+        }
+        h += '</div>';
+      } else {
+        h += '<div class="sub"><div class="t">Thu nhập của người này</div><div class="grid">' +
+          fld('Thu nhập trung bình mỗi tháng (đồng)', p + 'inc', dv(d, 'inc'), { req: isNew, im: 'numeric', ph: 'Ghi 0 nếu không có', help: 'Tính tất cả: lương, lương hưu, tiền cho thuê nhà… Trên 3 triệu đồng/tháng thì không được tính là người phụ thuộc.' }) + '</div>' +
+          special(d, j, p) + '</div>';
+      }
+      if (d.chg) h += '<div class="sub"><div class="t">Ngừng tính giảm trừ?</div><div class="grid">' + fld('Tháng/năm thôi tính giảm trừ', p + 'to', dv(d, 'to'), { im: 'numeric', ph: 'MM/YYYY', max: 7, fmt: 'mmyy', pattern: '(0[1-9]|1[0-2])/[0-9]{4}', title: 'Ví dụ: 12/2026', help: 'Ví dụ 12/2026 nếu con bắt đầu đi làm từ tháng 01/2027. Bỏ trống nếu chỉ cập nhật thông tin.' }) + '</div></div>';
       if (S.deps.length > 1) h += '<button type="button" class="rm" data-act="rm" data-j="' + j + '">Xóa người này</button>';
       h += '</fieldset>';
     });
@@ -124,7 +149,7 @@
     return { kind: full() ? (d.chg ? 'change' : 'new') : 'transfer', kindTitle: t, name: v.name || '', dob: X.dmy(v.dob), mstNpt: v.mstNpt || '',
       nat: full() ? (d.chg && !d.natTouched ? '' : d.nn ? 'Nước ngoài' : 'Việt Nam') : '', id: d.nn ? '' : (v.id || ''),
       pp: d.nn ? (v.pp || '') : '', ppDate: d.nn ? X.dmy(v.ppDate) : '', ppPlace: d.nn ? (v.ppPlace || '') : '', addr: d.nn ? (v.addr || '') : '', curr: d.nn ? (v.curr || '') : (v.currK || ''),
-      rel: RELN[d.rel], nlhv: v.nlhv ? 'x' : '', kt: v.kt ? 'x' : '', tl: v.tl || '', inc: v.inc || '',
+      rel: RELN[d.rel] || '', nlhv: v.nlhv ? 'x' : '', kt: v.kt ? 'x' : '', tl: v.tl || '', inc: v.inc || '',
       from: !full() || !d.chg ? C.DEDUCT_FROM : '', to: full() && d.chg ? (v.to || '') : '', files: d.files.map(function (f) { return f.name; }).join(', ') };
   }
 
@@ -154,7 +179,7 @@
       (anyKhac() ? '<button type="button" class="btn out" data-act="pdf" data-v="bk">Tải bảng kê 07 (PDF)</button><button type="button" class="btn ghost" data-act="word" data-v="bk">Tải bản Word</button>' : '') + '</div>' +
       '<div class="next"><div style="font-size:16px;font-weight:700">Bước tiếp theo</div><ol><li>In giấy ủy quyền vừa tải' + (anyKhac() ? ' và bảng kê 07/XN-NPT-TNCN' : '') + '</li><li>Ký và ghi rõ họ tên</li><li>Nộp bản gốc cho Phòng Nhân sự trước ngày <strong style="color:#92400E">' + C.DEADLINE + '</strong></li></ol></div>';
     else h += '<p>Không cần giấy ủy quyền. Phòng Nhân sự đối chiếu thông tin người phụ thuộc trên hệ thống thuế và áp dụng giảm trừ khi tính thuế thu nhập cá nhân hằng tháng.</p>';
-    return h + '<a class="btn ghost" style="margin-top:24px" href="nguoi-phu-thuoc.html">Về trang hướng dẫn</a></div>';
+    return h + '<a class="btn ghost" style="margin-top:24px" href="index.html">Về trang thông tin</a></div>';
   }
 
   /* ---------- Khung ---------- */
@@ -194,6 +219,8 @@
     var a = b.getAttribute('data-act'), j = +b.getAttribute('data-j');
     if (a === 'path') { if (S.path !== b.getAttribute('data-v')) { S.path = b.getAttribute('data-v'); S.ck.u1 = S.ck.t1 = false; } render(); }
     else if (a === 'chg') { S.deps[j].chg = b.getAttribute('data-v') === '1'; render(); }
+    else if (a === 'grp') { var gv = b.getAttribute('data-v'); if (grpOf(S.deps[j].rel) !== gv) S.deps[j].rel = gv; render(); }
+    else if (a === 'age') { var dd = S.deps[j]; dd.age = b.getAttribute('data-v'); if (dd.age === 'u18') ['inc', 'hoc', 'kt', 'nlhv', 'tl'].forEach(function (k) { delete dd.v[k]; }); render(); }
     else if (a === 'add') { S.seq++; S.deps.push(newDep(S.seq)); render(); }
     else if (a === 'rm') { if (S.deps.length > 1) { S.deps.splice(j, 1); render(); } }
     else if (a === 'rmfile') { S.deps[+b.getAttribute('data-key').slice(3)].files.splice(+b.getAttribute('data-k'), 1); render(); }

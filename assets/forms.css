@@ -73,3 +73,11 @@ fieldset.dep legend{padding:0 8px;font-size:17px;font-weight:700}
   body.printing{background:#fff}
 }
 @media (max-width:640px){main.card{padding:20px}.layout{padding:20px 12px 48px;gap:16px}.box{padding:16px}fieldset.dep{padding:16px}.side{order:-1}}
+
+.f small.hint{font-weight:400;font-size:13px;color:#64748B;line-height:1.5}
+.q{margin-top:20px;font-size:15px;font-weight:700;color:#14213D}
+.q:first-of-type{margin-top:0}
+.pills{margin-top:10px;display:flex;flex-wrap:wrap;gap:8px}
+.note{margin:12px 0 0;padding:12px 14px;border-radius:8px;font-size:14px;line-height:1.6;background:#EFF6FF;color:#1E3A8A}
+.note.ok{background:#DCFCE7;color:#166534}
+.ck small{display:block;font-weight:400;font-size:13px;color:#64748B;line-height:1.5}
