@@ -1,7 +1,6 @@
 # Cổng đăng ký thuế TNCN – Sondax Travel
 
-Trang web tĩnh (GitHub Pages) để người lao động tự kê khai:
-- **Đăng ký / thay đổi mã số thuế cá nhân** → dữ liệu cho tờ khai 05-ĐKT-TH
+Trang web tĩnh (GitHub Pages) để người lao động tự kê khai (NLĐ chưa có mã số thuế liên hệ Phòng Nhân sự để được hỗ trợ):
 - **Đăng ký người phụ thuộc** → giấy ủy quyền 41/UQ-ĐKT, bảng kê 07/XN-NPT-TNCN (NLĐ tải PDF để ký), dữ liệu cho tờ khai 20-ĐKT-TH
 
 Hồ sơ gửi về **Google Apps Script** của công ty:

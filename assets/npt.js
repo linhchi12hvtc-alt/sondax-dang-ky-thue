@@ -25,7 +25,7 @@
         fld('Email', 'me.email', M('email'), { req: 1, type: 'email', ph: 'ten@sondaxtravel.com' }) +
         fld('Mã nhân viên', 'me.emp', M('emp'), { ph: 'NV0123' }) + fld('Phòng ban', 'me.dept', M('dept'), { ph: 'Điều hành tour' })) +
       '<div style="margin-top:20px">' + X.check('one', S.ck.one, 'Tôi chỉ đăng ký giảm trừ gia cảnh cho người phụ thuộc tại ' + C.COMPANY_LEGAL + ' (trường hợp có thu nhập từ nhiều nơi, chỉ đăng ký tại một đơn vị)', true) + '</div>' +
-      '<p class="lead" style="font-size:14px">Chưa có mã số thuế? Hoàn tất <a href="dang-ky-mst.html">đăng ký mã số thuế cá nhân</a> trước.</p>';
+      '<p class="lead" style="font-size:14px">Chưa có mã số thuế cá nhân? Vui lòng liên hệ Phòng Nhân sự (<a href="mailto:hr@sondaxtravel.com">hr@sondaxtravel.com</a> · Minh Chi <a href="tel:0352026313">0352 026 313</a>) để được hỗ trợ.</p>';
   }
 
   function relSel(d, j) { return fld('Quan hệ với bạn', 'd.' + j + '.rel', d.rel, { rr: 1, opts: RELS }); }
