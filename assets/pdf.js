@@ -49,10 +49,10 @@
     var l = list && list.length ? list : [DOTS + DOTS, DOTS + DOTS];
     return l.map(function (t, k) { return P((k + 1) + '. ' + t, { margin: [0, 0, 0, 0], alignment: 'left' }); });
   }
-  function table(widths, headRows, rows, fs) {
+  function table(widths, headRows, rows, fs, heights) {
     var cell = function (t) { return { text: brk(t), fontSize: fs, alignment: 'center' }; };
     var body = headRows.concat(rows.map(function (r) { return r.map(function (c, k) { var x = cell(c); if (k === 0) x.alignment = 'left'; return x; }); }));
-    return { margin: [0, 4, 0, 0], table: { headerRows: headRows.length, dontBreakRows: true, widths: widths, body: body },
+    return { margin: [0, 4, 0, 0], table: { headerRows: headRows.length, dontBreakRows: true, widths: widths, body: body, heights: heights || 'auto' },
       layout: { hLineWidth: function () { return 0.6; }, vLineWidth: function () { return 0.6; }, paddingLeft: function () { return 2.5; }, paddingRight: function () { return 2.5; }, paddingTop: function () { return 2; }, paddingBottom: function () { return 2; } } };
   }
   var th = function (t, fs, o) { return Object.assign({ text: t, bold: true, fontSize: fs, alignment: 'center' }, o || {}); };
@@ -80,17 +80,18 @@
       c.push(P(ctx.concat(['đăng ký thuế cho người phụ thuộc của tôi với các thông tin như sau:'])));
       if (A.length) {
         c.push(P({ text: 'a) Đối với cá nhân/người phụ thuộc là người có quốc tịch Việt Nam có thông tin trong Cơ sở dữ liệu quốc gia về dân cư:', italics: true }));
-        c.push(table(['*', 50, 64, 52, 60, 46, 46, 46],
-          [['Họ và tên', 'Ngày, tháng, năm sinh', 'Số định danh cá nhân', 'Điện thoại liên hệ', 'Email', 'Quan hệ với cá nhân', 'Thời điểm bắt đầu tính giảm trừ (tháng/năm)', 'Thời điểm kết thúc tính giảm trừ (tháng/năm)'].map(function (t) { return th(t, 9); })],
+        c.push(table(['*', 48, 62, 52, 56, 52, 44, 44],
+          [['Họ và tên', 'Ngày, tháng, năm sinh', 'Số định danh cá nhân', 'Điện thoại liên hệ', 'Email', 'Quan hệ của người phụ thuộc với cá nhân', 'Thời điểm bắt đầu tính giảm trừ (tháng/năm)', 'Thời điểm kết thúc tính giảm trừ (tháng/năm)'].map(function (t) { return th(t, 9); })],
           A.map(function (r) { return [r.name, r.dob, r.id, r.phone, r.email, r.rel, r.from, r.to]; }), 10));
       }
       if (B.length) {
         c.push(P({ text: 'b) Đối với cá nhân/người phụ thuộc là người có quốc tịch nước ngoài hoặc người có quốc tịch Việt Nam sinh sống tại nước ngoài:', italics: true }));
         var f = 7.5;
         c.push(table(['*', 34, 32, 34, 32, 32, 40, 40, 36, 40, 32, 30, 30],
-          [[th('Họ và tên', f, { rowSpan: 2 }), th('Ngày sinh', f, { rowSpan: 2 }), th('Quốc tịch', f, { rowSpan: 2 }), th('Thông tin hộ chiếu', f, { colSpan: 3 }), {}, {}, th('Địa chỉ nơi thường trú', f, { rowSpan: 2 }), th('Địa chỉ hiện tại', f, { rowSpan: 2 }), th('Điện thoại', f, { rowSpan: 2 }), th('Email', f, { rowSpan: 2 }), th('Quan hệ với cá nhân', f, { rowSpan: 2 }), th('Bắt đầu giảm trừ', f, { rowSpan: 2 }), th('Kết thúc giảm trừ', f, { rowSpan: 2 })],
+          [[th('Họ và tên', f, { rowSpan: 2 }), th('Ngày, tháng, năm sinh', f, { rowSpan: 2 }), th('Quốc tịch', f, { rowSpan: 2 }), th('Thông tin Hộ chiếu', f, { colSpan: 3 }), {}, {}, th('Địa chỉ nơi thường trú', f, { rowSpan: 2 }), th('Địa chỉ hiện tại', f, { rowSpan: 2 }), th('Điện thoại liên hệ', f, { rowSpan: 2 }), th('Email', f, { rowSpan: 2 }), th('Quan hệ của người phụ thuộc với cá nhân', f, { rowSpan: 2 }), th('Thời điểm bắt đầu tính giảm trừ (tháng/năm)', f, { rowSpan: 2 }), th('Thời điểm kết thúc tính giảm trừ (tháng/năm)', f, { rowSpan: 2 })],
            [{}, {}, {}, th('Số', f), th('Ngày cấp', f), th('Nơi cấp', f), {}, {}, {}, {}, {}, {}, {}]],
-          B.map(function (r) { return [r.name, r.dob, r.nat, r.pp, r.ppDate, r.ppPlace, r.addr, r.curr, r.phone, r.email, r.rel, r.from, r.to]; }), 8));
+          B.map(function (r) { return [r.name, r.dob, r.nat, r.pp, r.ppDate, r.ppPlace, r.addr, r.curr, r.phone, r.email, r.rel, r.from, r.to]; }), 8,
+          function (i) { return i === 1 ? 58 : 'auto'; }));
       }
     }
     if (R.length) {
@@ -99,7 +100,7 @@
       c.push(table(['*', 75, 85, 80, 80], [['Họ và tên', 'Mã số thuế', 'Chỉ tiêu', 'Thông tin đăng ký cũ', 'Thông tin đăng ký mới'].map(function (t) { return th(t, 9); })],
         R.map(function (r) { return [r.name, r.mst, r.field, r.old, r.neu]; }), 10));
     }
-    c.push(P({ text: 'Hồ sơ, tài liệu đính kèm:', bold: true, decoration: 'underline' }));
+    c.push(P({ text: 'Hồ sơ, tài liệu đính kèm:', bold: true }));
     c = c.concat(docs(d.docs));
     c.push(P('Tôi hoàn toàn chịu trách nhiệm trước pháp luật về thông tin đăng ký thuế, đăng ký giảm trừ gia cảnh của người phụ thuộc của tôi trên giấy ủy quyền này./.'));
     c.push(sign('NGƯỜI ỦY QUYỀN', '(Ký, ghi rõ họ tên)', d.name, d.date));

@@ -53,14 +53,14 @@ window.SDX = (function () {
         '<table class="t" style="margin-top:4pt"><tr><th>Họ và tên</th><th>Ngày, tháng, năm sinh</th><th>Số định danh cá nhân</th><th>Điện thoại liên hệ</th><th>Email</th><th>Quan hệ của người phụ thuộc với cá nhân</th><th>Thời điểm bắt đầu tính giảm trừ (tháng/năm)</th><th>Thời điểm kết thúc tính giảm trừ (tháng/năm)</th></tr>' +
         A.map(function (r) { return row([r.name, r.dob, r.id, r.phone, r.email, r.rel, r.from, r.to], true); }).join('') + '</table>';
       if (B.length) h += '<p class="b"><i>b) Đối với cá nhân/người phụ thuộc là người có quốc tịch nước ngoài hoặc người có quốc tịch Việt Nam sinh sống tại nước ngoài:</i></p>' +
-        '<table class="t" style="margin-top:4pt"><tr><th rowspan="2">Họ và tên</th><th rowspan="2">Ngày, tháng, năm sinh</th><th rowspan="2">Quốc tịch</th><th colspan="3">Thông tin Hộ chiếu</th><th rowspan="2">Địa chỉ nơi thường trú</th><th rowspan="2">Địa chỉ hiện tại</th><th rowspan="2">Điện thoại liên hệ</th><th rowspan="2">Email</th><th rowspan="2">Quan hệ của người phụ thuộc với cá nhân</th><th rowspan="2">Thời điểm bắt đầu tính giảm trừ</th><th rowspan="2">Thời điểm kết thúc tính giảm trừ</th></tr><tr><th>Số</th><th>Ngày cấp</th><th>Nơi cấp</th></tr>' +
+        '<table class="t" style="margin-top:4pt"><tr><th rowspan="2">Họ và tên</th><th rowspan="2">Ngày, tháng, năm sinh</th><th rowspan="2">Quốc tịch</th><th colspan="3">Thông tin Hộ chiếu</th><th rowspan="2">Địa chỉ nơi thường trú</th><th rowspan="2">Địa chỉ hiện tại</th><th rowspan="2">Điện thoại liên hệ</th><th rowspan="2">Email</th><th rowspan="2">Quan hệ của người phụ thuộc với cá nhân</th><th rowspan="2">Thời điểm bắt đầu tính giảm trừ (tháng/năm)</th><th rowspan="2">Thời điểm kết thúc tính giảm trừ (tháng/năm)</th></tr><tr><th>Số</th><th>Ngày cấp</th><th>Nơi cấp</th></tr>' +
         B.map(function (r) { return row([r.name, r.dob, r.nat, r.pp, r.ppDate, r.ppPlace, r.addr, r.curr, r.phone, r.email, r.rel, r.from, r.to], true); }).join('') + '</table>';
     }
     if (Cc.length) h += '<p class="b" style="font-weight:bold;font-style:italic">2. Đối với thay đổi thông tin đăng ký thuế của người nộp thuế, người phụ thuộc:</p>' +
       '<p class="b">' + ctx + 'đăng ký thay đổi thông tin đăng ký thuế cho người phụ thuộc của tôi với các thông tin như sau:</p>' +
       '<table class="t" style="margin-top:4pt"><tr><th>Họ và tên</th><th>Mã số thuế</th><th>Chỉ tiêu</th><th>Thông tin đăng ký cũ</th><th>Thông tin đăng ký mới</th></tr>' +
       Cc.map(function (r) { return row([r.name, r.mst, r.field, r.old, r.neu], true); }).join('') + '</table>';
-    h += '<p class="b" style="font-weight:bold;text-decoration:underline">Hồ sơ, tài liệu đính kèm:</p>' +
+    h += '<p class="b" style="font-weight:bold">Hồ sơ, tài liệu đính kèm:</p>' +
       docs.map(function (t, k) { return '<p class="b" style="margin-top:0">' + (k + 1) + '. ' + esc(t) + '</p>'; }).join('') +
       '<p class="b">Tôi hoàn toàn chịu trách nhiệm trước pháp luật về thông tin đăng ký thuế, đăng ký giảm trừ gia cảnh của người phụ thuộc của tôi trên giấy ủy quyền này./.</p>' +
       signBlock('NGƯỜI ỦY QUYỀN', '(Ký, ghi rõ họ tên)', d.name, d.date);
