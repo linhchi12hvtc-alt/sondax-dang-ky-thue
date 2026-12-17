@@ -204,7 +204,9 @@
       if (a === 'word') X.downloadWord(bk ? 'Bảng kê 07/XN-NPT-TNCN' : 'Giấy ủy quyền 41/UQ-ĐKT', body, file);
       else if (!b.disabled) {
         var label = b.innerHTML; b.disabled = true; b.innerHTML = 'Đang tạo PDF…';
-        X.downloadPdf(body, file).then(function () { b.disabled = false; b.innerHTML = label; });
+        var done = function () { b.disabled = false; b.innerHTML = label; };
+        (bk ? X.pdfBk(bkData(), X.slug(file) + '.pdf') : X.pdfUq(uqData(), X.slug(file) + '.pdf'))
+          .then(done, function () { done(); X.printDoc(body); });
       }
     }
     else if (a === 'back') go(Math.max(0, S.i - 1));

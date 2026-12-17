@@ -252,6 +252,6 @@ window.SDX = (function () {
 
   try { var st = document.createElement('style'); st.textContent = DOC_CSS; document.head.appendChild(st); } catch (e) {}
 
-  return { C: C, esc: esc, today: today, dmy: dmy, mmyy: mmyy, uqBody: uqBody, bkBody: bkBody, sheet: sheet, fitPapers: fitPapers, downloadPdf: downloadPdf, downloadWord: downloadWord, wordDoc: wordDoc, printDoc: printDoc,
+  return { C: C, esc: esc, today: today, dmy: dmy, mmyy: mmyy, uqBody: uqBody, bkBody: bkBody, sheet: sheet, fitPapers: fitPapers, slug: slug, downloadPdf: downloadPdf, downloadWord: downloadWord, wordDoc: wordDoc, printDoc: printDoc,
     readFiles: readFiles, submit: submit, fld: fld, box: box, check: check, fileField: fileField, stepsNav: stepsNav, validate: validate, DOC_CSS: DOC_CSS };
 })();
