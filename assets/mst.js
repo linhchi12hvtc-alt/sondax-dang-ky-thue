@@ -1,4 +1,4 @@
-/* Form đăng ký / thay đổi thông tin mã số thuế cá nhân – dữ liệu cho tờ khai 05-ĐK-TH-TCT */
+/* Form đăng ký / thay đổi thông tin mã số thuế cá nhân – dữ liệu cho tờ khai 05-ĐKT-TH */
 (function () {
   var X = SDX, esc = X.esc, fld = X.fld;
   var LBL = ['Loại đăng ký', 'Thông tin đăng ký thuế', 'Giấy tờ & xác nhận', 'Xem lại'];
@@ -71,7 +71,7 @@
       ['Điện thoại', d.phone], ['Email', d.email], ['Mã nhân viên', d.emp], ['Phòng ban', d.dept],
       ['Giấy tờ đính kèm', S.files.cccd.concat(S.files.chg).map(function (x) { return x.name; }).join(', ')]];
     return '<h1>Xem lại</h1><div class="sum"><table>' + R.filter(function (r) { return r[1]; }).map(function (r) { return '<tr><td>' + r[0] + '</td><td><strong>' + esc(r[1]) + '</strong></td></tr>'; }).join('') + '</table></div>' +
-      '<p class="lead">Phòng Nhân sự lập tờ khai 05-ĐK-TH-TCT từ thông tin trên và nộp cơ quan thuế. Kiểm tra lại họ tên, ngày sinh, số định danh và thông tin liên hệ trước khi gửi. Sau khi gửi, mọi điều chỉnh vui lòng liên hệ Phòng Nhân sự.</p>';
+      '<p class="lead">Phòng Nhân sự lập tờ khai 05-ĐKT-TH từ thông tin trên và nộp cơ quan thuế. Kiểm tra lại họ tên, ngày sinh, số định danh và thông tin liên hệ trước khi gửi. Sau khi gửi, mọi điều chỉnh vui lòng liên hệ Phòng Nhân sự.</p>';
   }
 
   function viewDone() {

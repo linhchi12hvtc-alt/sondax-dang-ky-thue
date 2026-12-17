@@ -1,7 +1,7 @@
 # Cổng đăng ký thuế TNCN – Sondax Travel
 
 Trang web tĩnh (GitHub Pages) để người lao động tự kê khai:
-- **Đăng ký / thay đổi mã số thuế cá nhân** → dữ liệu cho tờ khai 05-ĐK-TH-TCT
+- **Đăng ký / thay đổi mã số thuế cá nhân** → dữ liệu cho tờ khai 05-ĐKT-TH
 - **Đăng ký người phụ thuộc** → giấy ủy quyền 41/UQ-ĐKT, bảng kê 07/XN-NPT-TNCN (NLĐ tải PDF để ký), dữ liệu cho tờ khai 20-ĐKT-TH
 
 Hồ sơ gửi về **Google Apps Script** của công ty:
@@ -72,7 +72,7 @@ Sau đó xóa dòng và thư mục thử.
 
 ## Lưu ý
 
-- **Mẫu tờ khai:** tờ khai 05 đang theo mẫu 05-ĐK-TH-TCT (TT 86/2024). Mẫu tương ứng theo TT 90/2026 là 05-ĐKT-TH. Cần đối chiếu trước khi nộp.
+- **Mẫu tờ khai:** tờ khai 05-ĐKT-TH và 20-ĐKT-TH được điền thẳng vào file Word mẫu gốc theo TT 90/2026 (nhúng trong `Code.gs`).
 - **Bảo mật:**
   - Ảnh CCCD nằm trong Drive của tài khoản đã cài Apps Script, chỉ người được chia sẻ mới xem được.
   - Không chia sẻ thư mục Drive và Sheet ra ngoài.
