@@ -17,6 +17,7 @@ var CFG = {
 var MST_HEAD = ['Mã hồ sơ', 'Thời gian gửi', 'Loại', 'Mã NV', 'Phòng ban', 'Họ và tên', 'MST đang dùng (nếu thay đổi)', 'Ngày sinh', 'Giới tính', 'Quốc tịch', 'Số định danh cá nhân',
   'Số hộ chiếu', 'Ngày cấp HC', 'Nơi cấp HC', 'Thường trú: số nhà, đường', 'Thường trú: xã, phường', 'Thường trú: tỉnh, TP', 'Thường trú: quốc gia',
   'Hiện tại: số nhà, đường', 'Hiện tại: xã, phường', 'Hiện tại: tỉnh, TP', 'Điện thoại', 'Email', 'Thư mục hồ sơ', 'Trạng thái (HR ghi)'];
+var NONE_HEAD = ['Mã', 'Thời gian gửi', 'Họ và tên', 'Mã NV', 'Email', 'Ghi chú (HR ghi)'];
 var NPT_HEAD = ['Mã hồ sơ', 'Thời gian gửi', 'Trường hợp', 'NLĐ: họ tên', 'NLĐ: MST', 'NLĐ: điện thoại', 'NLĐ: email', 'Mã NV', 'Phòng ban',
   'NPT: họ tên', 'NPT: ngày sinh', 'NPT: MST', 'Quốc tịch', 'Số định danh cá nhân', 'Số hộ chiếu', 'Ngày cấp HC', 'Nơi cấp HC', 'Địa chỉ thường trú', 'Nơi ở hiện tại',
   'Quan hệ', 'Mất NLHVDS', 'Khuyết tật', 'Tỷ lệ suy giảm KNLĐ (%)', 'Thu nhập BQ tháng (đồng)', 'Bắt đầu giảm trừ', 'Kết thúc giảm trừ', 'Tệp đính kèm', 'Thư mục hồ sơ', 'Trạng thái (HR ghi)'];
@@ -26,7 +27,7 @@ function caiDat() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var P = PropertiesService.getScriptProperties();
   P.setProperty('SHEET_ID', ss.getId());
-  sheet_(ss, 'MST', MST_HEAD); sheet_(ss, 'NPT', NPT_HEAD);
+  sheet_(ss, 'MST', MST_HEAD); sheet_(ss, 'NPT', NPT_HEAD); sheet_(ss, 'Không đăng ký', NONE_HEAD);
   var root = root_();
   MailApp.getRemainingDailyQuota();
   console.log('Đã cài đặt xong. Thư mục lưu hồ sơ: ' + root.getUrl());
@@ -56,12 +57,14 @@ function root_() {
 function sub_(name) { var r = root_(), it = r.getFoldersByName(name); return it.hasNext() ? it.next() : r.createFolder(name); }
 
 /* ================= Nhận hồ sơ ================= */
-function doGet() { return out_({ ok: true, service: 'sondax-dang-ky-thue' }); }
+var VERSION = '2026-12-18';
+function doGet() { return out_({ ok: true, service: 'sondax-dang-ky-thue', version: VERSION }); }
 
 function doPost(e) {
   try {
     var p = JSON.parse(e.postData.contents);
     if (p.hp) return out_({ ok: true, id: 'OK' });                       // bẫy spam
+    if (p.kind === 'NONE') return out_(saveNone_(p.data || {}));
     if (p.kind !== 'MST' && p.kind !== 'NPT') throw new Error('Loại hồ sơ không hợp lệ');
     if ((p.files || []).length > 40) throw new Error('Quá nhiều tệp đính kèm');
     var lock = LockService.getScriptLock(); lock.waitLock(30000);
@@ -89,6 +92,17 @@ function nextId_(kind) {
   return kind + '-' + y + '-' + ('000' + n).slice(-4);
 }
 function put_(sh, row) { var r = sh.getLastRow() + 1; sh.getRange(r, 1, 1, row.length).setNumberFormat('@').setValues([row.map(function (x) { return x == null ? '' : String(x); })]); }
+
+function saveNone_(d) {
+  var name = String(d.name || '').trim(), email = String(d.email || '').trim();
+  if (!name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new Error('Thiếu họ tên hoặc email');
+  var lock = LockService.getScriptLock(); lock.waitLock(30000);
+  try {
+    var id = nextId_('KDK'), now = Utilities.formatDate(new Date(), CFG.TZ, 'dd/MM/yyyy HH:mm');
+    put_(sheet_(ss_(), 'Không đăng ký', NONE_HEAD), [id, now, name.slice(0, 120), String(d.emp || '').slice(0, 40), email.slice(0, 120), '']);
+    return { ok: true, id: id };
+  } finally { lock.releaseLock(); }
+}
 
 function saveMst_(id, now, p, folder) {
   var d = p.data, sh = sheet_(ss_(), 'MST', MST_HEAD);
